@@ -216,7 +216,8 @@ Select-String -Path E:\MC-Ports\mcdata\classes.txt -Pattern 'ThrownPotion'
 | `./gradlew build --stacktrace` | 完整流程：`processResources`（展开 `neoforge.mods.toml`/`pack.mcmeta`）→ `jar` → `obfuscateClasses` |
 | `actions/upload-artifact@v4` | 上传 `build/libs/*.jar`，保留 14 天 |
 
-不跑 `runClient`、不跑 `native` 的 CMake（那需要 Windows + vcpkg）。
+另有一个 `native` job（`windows-latest`），产出热注入用的 EXE/DLL，见 §12。
+
 
 **配套改动**
 
@@ -265,3 +266,34 @@ cd E:\MC-Ports\OpenZen-1.21.11-NeoForge
 ```
 
 本机访问不到 `maven.neoforged.net`，会卡在依赖下载，所以这条基本只在能连外网的环境有用。
+## 12. 产物形态：jar 是载荷，真正的入口是 EXE
+
+这个客户端的"热注入"不是靠 Mod 加载器装载的，交付物有三层，缺一不可：
+
+| 层 | 文件 | 作用 |
+|---|---|---|
+| 注入器 | `OpenZenLoader.exe`（Qt6 界面，`requireAdministrator` 清单） | 枚举 `javaw.exe`，`OpenProcess` + `VirtualAllocEx` + 手写 manual mapper 把 DLL 映进目标进程（不落盘、不走 `LoadLibrary`） |
+| 载荷 DLL | `OpenZen.dll` | 在宿主进程里 `JNI_GetCreatedJavaVMs` 取 JVM，用 `JVMTI`/attach 起一个 agentmain，从自身 RCDATA 里释放 `zen.jar` 并交给 classloader |
+| Java 载荷 | `zen.jar`（构建名 `hey-1.0.jar`） | 真正的客户端逻辑 + `asm.patchify` 字节码改写 |
+
+所以 `hey-1.0.jar` 单独丢进 `mods/` 只能是"能跑一部分"，而热注入链路需要 exe+dll。`OpenZen.dll` 用 `/MT` 静态链接 CRT（manual mapper 假定 CRLF 基址一致，`vcruntime140` 不满足这个假设，会直接崩），归档时 DLL 和 jar 都嵌进了资源里。
+
+**CI 怎么建**
+
+`native` job 的关键点：
+
+1. `./gradlew.bat stageNativeJar` —— 走完 `jar` + `obfuscateClasses`，把混淆后的 jar 复制成 `native/zen.jar`，并生成 `native/dll/src/generated_names.h`；**native 编译器依赖这些生成物，顺序不能反**。
+2. Qt 用 `jurplel/install-qt-action@v4` 拉预编译包，不走 `vcpkg.json` 里的 `qtbase`——vcpkg 会从源码编 Qt，单这一项就 ~1 小时。
+3. `cmake -S native -B native/build -A x64 -DCMAKE_PREFIX_PATH="$env:QT_ROOT_DIR"` → `cmake --build native/build --config Release --parallel`。
+4. `windeployqt` 把 Qt 运行时 DLL 铺到 exe 旁边，否则双击报"缺少 Qt6Widgets.dll"。
+
+**踩到的坑**：Qt 6.5.3（`win64_msvc2019_64`）在 MSVC 2022 + Release（`_ITERATOR_DEBUG_LEVEL=0`）下，`qvarlengtharray.h` 引用的 `stdext::checked_array_iterator` 不存在，几百条 `C3861/C2065` 全部指向 Qt 自己的头文件。换 Qt 6.8.2 `win64_msvc2022_64` 后一次通过，不需要改任何 `_ITERATOR_DEBUG_LEVEL`。
+
+**验证过的结果**（run `46264315035` / commit `aa9bc18`，两个 job 全绿）
+
+- `OpenZenLoader.exe` 13.5 MB（内含 DLL RCDATA）
+- `OpenZen.dll` 13.2 MB（内含 `zen.jar` RCDATA）
+- `native/dist/` 18 个文件 32 MB：exe + Qt6Core/Gui/Widgets/Network/Svg + `platforms/qwindows.dll` + `styles`/`imageformats`/`tls` 插件 + `opengl32sw.dll`
+- artifact：`openzen-native`（84 MB，含 dll/exe/jar/dist 与 `OpenZenLoader-win64.zip`）
+
+**已知未验证**：DLL 里的 `mapping.srg` 仍是上游 1.20.1 的命名映射，1.21.11 的运行时类名/成员名已经全变，patch agent 大概率命中不了目标方法——这条要在真实客户端里跑一次才算数（属于 §7 剩余工作里"补丁实际命中率"的那一项）。
