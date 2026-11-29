@@ -1,0 +1,46 @@
+package shit.zen.patch;
+
+import asm.patchify.annotation.Inject;
+import asm.patchify.annotation.Patch;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.ChatScreen;
+import org.lwjgl.glfw.GLFW;
+import shit.zen.ClientBase;
+import shit.zen.ZenClient;
+import shit.zen.hud.HudElement;
+import shit.zen.modules.Module;
+
+@Patch(ChatScreen.class)
+public class ChatScreenPatch {
+    @Inject(method = "render", desc = "(Lnet/minecraft/client/gui/GuiGraphics;IIF)V")
+    public static void onRender(ChatScreen screen, GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo callbackInfo) {
+        try {
+            for (HudElement element : ZenClient.getInstance().getHudManager().getHudElements().stream().filter(Module::isEnabled).toList()) {
+                if (!element.isDragging()) continue;
+                element.mouseDragged(mouseX, mouseY);
+                boolean leftDown = GLFW.glfwGetMouseButton(ClientBase.mc.getWindow().getWindow(), 0) == 1;
+                if (!leftDown) {
+                    element.setDragging(false);
+                }
+            }
+        } catch (Exception exception) {
+            ClientBase.logger.error(exception);
+            ClientBase.logger.error(exception.getMessage());
+        }
+    }
+
+    // 1.21.11 replaced the raw (double,double,int) triple with an input record.
+    @Inject(method = "mouseClicked", desc = "(Lnet/minecraft/client/input/MouseButtonEvent;Z)Z")
+    public static void onMouseClicked(ChatScreen screen, net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick, CallbackInfo callbackInfo) {
+        try {
+            for (HudElement element : ZenClient.getInstance().getHudManager().getHudElements().stream().filter(Module::isEnabled).toList()) {
+                if (element.mousePressed((int) event.x(), (int) event.y(), event.button())) {
+                    break;
+                }
+            }
+        } catch (Exception exception) {
+            ClientBase.logger.error(exception);
+            ClientBase.logger.error(exception.getMessage());
+        }
+    }
+}
