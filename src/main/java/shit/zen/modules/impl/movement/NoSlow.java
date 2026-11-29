@@ -534,10 +534,10 @@ public class NoSlow extends Module {
     private void restoreUseKeyState() {
         if (mc == null || mc.options == null || mc.getWindow() == null) return;
         InputConstants.Key key = InputConstants.getKey(mc.options.keyUse.saveString());
-        long window = mc.getWindow().handle();
+        long windowHandle = mc.getWindow().handle();
         boolean down = key.getType() == InputConstants.Type.MOUSE
-                ? GLFW.glfwGetMouseButton(window, key.getValue()) == 1
-                : InputConstants.isKeyDown(window, key.getValue());
+                ? GLFW.glfwGetMouseButton(windowHandle, key.getValue()) == 1
+                : InputConstants.isKeyDown(mc.getWindow(), key.getValue());
         mc.options.keyUse.setDown(down);
     }
 
