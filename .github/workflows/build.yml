@@ -58,3 +58,69 @@ jobs:
           path: build/libs/*.jar
           if-no-files-found: warn
           retention-days: 14
+
+  # The mod jar is only the *payload*. The end product of this client is the
+  # hot-injection pair built by CMake: OpenZenLoader.exe (Qt injector) that
+  # manually maps OpenZen.dll (which embeds zen.jar as RCDATA) into javaw.exe.
+  # That build needs Windows + MSVC + Qt, so it lives in its own job.
+  native:
+    name: Native loader (Windows, Qt)
+    runs-on: windows-latest
+    timeout-minutes: 90
+    needs: build
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Stage zen.jar (build + obfuscate + copy into native/)
+        env:
+          ZEN_CI_DIAG: '1'
+        run: .\gradlew.bat stageNativeJar --stacktrace
+
+      # Prebuilt Qt instead of vcpkg's qtbase (which compiles Qt from source, ~1h).
+      # The loader only needs Qt6::Widgets, and qmake's install layout is what CMake expects.
+      - name: Install Qt 6
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.5.3'
+          arch: 'win64_msvc2019_64'
+          cache: true
+
+      - name: Configure CMake
+        run: cmake -S native -B native/build -A x64 -DCMAKE_PREFIX_PATH="$env:QT_ROOT_DIR" -DOPENZEN_BUILD_REVISION="${env:GITHUB_SHA}"
+
+      - name: Build OpenZen.dll and OpenZenLoader.exe
+        run: cmake --build native/build --config Release --parallel
+
+      # Qt runtime DLLs are not copied by the MSVC build; bundle them next to the exe.
+      - name: Bundle Qt runtime
+        continue-on-error: true
+        run: |
+          New-Item -ItemType Directory -Force native/dist | Out-Null
+          Copy-Item native/build/loader/Release/OpenZenLoader.exe native/dist/ -Force
+          & "$env:QT_ROOT_DIR\bin\windeployqt.exe" --release --no-translations --no-system-d3d-compiler native/dist/OpenZenLoader.exe
+          Get-ChildItem native/dist | Select-Object Name,Length
+
+      - name: Collect native artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: openzen-native
+          path: |
+            native/build/dll/Release/*.dll
+            native/build/loader/Release/*.exe
+            native/dist/**
+            native/zen.jar
+            build/libs/*.jar
+          if-no-files-found: warn
+          retention-days: 14
