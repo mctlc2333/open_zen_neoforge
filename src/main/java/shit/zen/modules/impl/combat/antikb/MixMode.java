@@ -34,7 +34,7 @@ extends AntiKBMode {
     private boolean shouldAttack = false;
     private boolean wasSprinting = false;
     private boolean isSuspending = false;
-    private final LinkedBlockingDeque<Packet<ClientGamePacketListener>> packetQueue = new LinkedBlockingDeque();
+    private final LinkedBlockingDeque<Packet<?>> packetQueue = new LinkedBlockingDeque();
     private int lastTickCount = 0;
     private int webHitCount = 0;
     private int airTicks = 0;
@@ -98,7 +98,7 @@ extends AntiKBMode {
         if (localPlayer == null) {
             return;
         }
-        Packet<ClientGamePacketListener> packet = receivePacketEvent.getPacket();
+        Packet<?> packet = receivePacketEvent.getPacket();
         if (this.webHitCount <= 0 || mc.player.isInWater() || mc.player.isUnderWater()) {
             if (packet instanceof ClientboundSetEntityMotionPacket motionPacket) {
                 if (motionPacket.getId() != localPlayer.getId()) {
@@ -106,14 +106,14 @@ extends AntiKBMode {
                 }
                 AntiKB.rotation = null;
                 this.knockbackPacket = null;
-                if (motionPacket.getYa() > 0) {
+                if ((int)(motionPacket.getMovement().y * 8000.0) > 0) {
                     this.sprintTick = 0;
                     if (KillAura.INSTANCE.isEnabled() && KillAura.target != null && AntiKB.INSTANCE.tryAttack.getValue()) {
                         this.shouldAttack = true;
                         this.wasSprinting = mc.player.isSprinting();
                     } else if (AntiKB.INSTANCE.rotate.getValue()) {
-                        float dx = (float)((double)motionPacket.getXa() / 8000.0);
-                        float dz = (float)((double)motionPacket.getZa() / 8000.0);
+                        float dx = (float)((double)(int)(motionPacket.getMovement().x * 8000.0) / 8000.0);
+                        float dz = (float)((double)(int)(motionPacket.getMovement().z * 8000.0) / 8000.0);
                         float kbYaw = (float)Math.toDegrees(Math.atan2(dx, -dz));
                         AntiKB.rotation = new Rotation(kbYaw, localPlayer.getXRot());
                     }
@@ -159,7 +159,7 @@ extends AntiKBMode {
         if (!this.isSuspending) {
             AntiKB.rotation = null;
         }
-        if (this.knockbackPacket != null && this.knockbackPacket.getYa() > 0 && mc.player.hurtTime > 0 && KillAura.INSTANCE.isEnabled() && KillAura.target != null && this.shouldAttack) {
+        if (this.knockbackPacket != null && (int)(this.knockbackPacket.getMovement().y * 8000.0) > 0 && mc.player.hurtTime > 0 && KillAura.INSTANCE.isEnabled() && KillAura.target != null && this.shouldAttack) {
             this.shouldAttack = false;
             for (int i = 0; i < 2; ++i) {
                 mc.player.setSprinting(false);
@@ -196,8 +196,8 @@ extends AntiKBMode {
     }
 
     private void applyKBDirection() {
-        float dx = (float)((double)this.knockbackPacket.getXa() / 8000.0);
-        float dz = (float)((double)this.knockbackPacket.getZa() / 8000.0);
+        float dx = (float)((double)(int)(this.knockbackPacket.getMovement().x * 8000.0) / 8000.0);
+        float dz = (float)((double)(int)(this.knockbackPacket.getMovement().z * 8000.0) / 8000.0);
         float kbYaw = (float)Math.toDegrees(Math.atan2(dx, -dz));
         float yawDelta = Mth.wrapDegrees(kbYaw - mc.player.getYRot());
         this.restoreMovementKeys();

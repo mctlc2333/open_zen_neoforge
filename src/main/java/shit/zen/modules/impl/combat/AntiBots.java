@@ -72,7 +72,7 @@ extends Module {
                 if (clientboundPlayerInfoUpdatePacket.actions().contains(ClientboundPlayerInfoUpdatePacket.Action.ADD_PLAYER)) {
                     for (ClientboundPlayerInfoUpdatePacket.Entry entry : clientboundPlayerInfoUpdatePacket.entries()) {
                         if (entry.displayName() != null) {
-                            if (entry.profile() != null && entry.profile().getName().contains("Sky_Yuanxiao") && this.debug.getValue()) {
+                            if (entry.profile() != null && entry.profile().name().contains("Sky_Yuanxiao") && this.debug.getValue()) {
                                 ChatUtil.print("汤圆来了11");
                             }
                             if (entry.displayName().getString().contains("Sky_Yuanxiao") && this.debug.getValue()) {
@@ -80,7 +80,7 @@ extends Module {
                             }
                         }
                         GameProfile gameProfile = entry.profile();
-                        UUID uUID = gameProfile.getId();
+                        UUID uUID = gameProfile.id();
                         playerAddTimes.put(uUID, System.currentTimeMillis());
                     }
                 }
@@ -129,7 +129,7 @@ extends Module {
             }
             for (ClientboundPlayerInfoUpdatePacket.Entry entry : infoUpdate.entries()) {
                 if (entry.displayName() != null) {
-                    if (entry.profile() != null && entry.profile().getName().contains("Sky_Yuanxiao") && this.debug.getValue()) {
+                    if (entry.profile() != null && entry.profile().name().contains("Sky_Yuanxiao") && this.debug.getValue()) {
                         ChatUtil.print("汤圆来了1");
                     }
                     if (entry.displayName().getString().contains("Sky_Yuanxiao") && this.debug.getValue()) {
@@ -141,7 +141,7 @@ extends Module {
                         || entry.gameMode() != GameType.SURVIVAL) {
                     continue;
                 }
-                UUID uuid = entry.profile().getId();
+                UUID uuid = entry.profile().id();
                 suspectJoinTimes.put(uuid, System.currentTimeMillis());
                 suspectNames.put(uuid, entry.displayName().getString());
             }

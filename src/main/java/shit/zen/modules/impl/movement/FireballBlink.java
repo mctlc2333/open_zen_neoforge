@@ -184,8 +184,8 @@ public class FireballBlink extends Module {
             if (!this.isThrowingFireball && this.fireballPrepareTick == 0) {
                 int slot = this.ensureFireChargeSlot();
                 if (slot != -1) {
-                    this.fireChargeSlot = mc.player.getInventory().selected;
-                    mc.player.getInventory().selected = slot;
+                    this.fireChargeSlot = mc.player.getInventory().getSelectedSlot();
+                    mc.player.getInventory().setSelectedSlot(slot);
                     this.fireballPrepareTick = 1;
                     ChatUtil.print("Queued fireball " + (this.queuedFireballs + 1));
                 }
@@ -322,7 +322,7 @@ public class FireballBlink extends Module {
                     this.fireballPrepareTick = 0;
                     int slot = this.ensureFireChargeSlot();
                     if (slot != -1) {
-                        mc.player.getInventory().selected = slot;
+                        mc.player.getInventory().setSelectedSlot(slot);
                         this.fireballTick = this.countFireCharges();
                         mc.options.keyUse.setDown(true);
                         this.isThrowingFireball = true;

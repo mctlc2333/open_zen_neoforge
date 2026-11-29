@@ -150,12 +150,12 @@ extends AntiKBMode {
             if (motionPacket.getId() != mc.player.getId()) {
                 return;
             }
-            double dx = -motionPacket.getXa();
-            double dz = -motionPacket.getZa();
+            double dx = -(int)(motionPacket.getMovement().x * 8000.0);
+            double dz = -(int)(motionPacket.getMovement().z * 8000.0);
             if (Math.abs(dx) > 0.01 || Math.abs(dz) > 0.01) {
                 this.hitCounter = 1;
             }
-            if (motionPacket.getYa() > 0) {
+            if ((int)(motionPacket.getMovement().y * 8000.0) > 0) {
                 Entity target;
                 this.sprintBoostCounter = this.sprintBoostCounter % 100 + 100;
                 if (this.sprintBoostCounter >= 100) {

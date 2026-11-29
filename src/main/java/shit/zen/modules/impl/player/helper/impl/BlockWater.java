@@ -64,7 +64,7 @@ extends HelperBase {
         this.currentState = BlockWater.State.NONE;
         this.targetRotation = null;
         if (this.savedSlot != -1 && mc.player != null) {
-            mc.player.getInventory().selected = this.savedSlot;
+            mc.player.getInventory().setSelectedSlot(this.savedSlot);
         }
         this.savedSlot = -1;
         this.blockSlot = -1;
@@ -152,9 +152,9 @@ extends HelperBase {
             return;
         }
         if (this.savedSlot == -1) {
-            this.savedSlot = mc.player.getInventory().selected;
+            this.savedSlot = mc.player.getInventory().getSelectedSlot();
         }
-        mc.player.getInventory().selected = this.blockSlot;
+        mc.player.getInventory().setSelectedSlot(this.blockSlot);
         BlockHitResult blockHitResult = new BlockHitResult(this.currentPlacement.hitVec(), this.currentPlacement.direction(), this.currentPlacement.blockPos(), false);
         mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, blockHitResult);
         mc.player.swing(InteractionHand.MAIN_HAND);

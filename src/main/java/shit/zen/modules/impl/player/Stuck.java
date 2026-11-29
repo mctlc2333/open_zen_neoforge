@@ -117,27 +117,27 @@ extends Module {
                 float currentYaw = mc.player.getYRot();
                 float currentPitch = mc.player.getXRot();
                 if (this.shouldSendCapturedPacket() && (this.savedYaw != currentYaw || this.savedPitch != currentPitch)) {
-                    PacketUtil.sendQueued(new ServerboundMovePlayerPacket.Rot(currentYaw, currentPitch, mc.player.onGround()));
+                    PacketUtil.sendQueued(new ServerboundMovePlayerPacket.Rot(currentYaw, currentPitch, mc.player.onGround(), mc.player.horizontalCollision));
                     while (!this.pongQueue.isEmpty()) {
-                        PacketUtil.sendQueued((Packet<ServerGamePacketListener>) this.pongQueue.poll());
+                        PacketUtil.sendQueued((Packet<?>) this.pongQueue.poll());
                     }
                     this.savedYaw = currentYaw;
                     this.savedPitch = currentPitch;
                 }
-                PacketUtil.sendQueued((Packet<ServerGamePacketListener>) this.capturedPacket);
+                PacketUtil.sendQueued((Packet<?>) this.capturedPacket);
             } else if (!this.isAntiVoidActive() && this.modeSetting.is("Packet") && mc.player.tickCount % 10 == 0) {
                 while (!this.pongQueue.isEmpty()) {
-                    PacketUtil.sendQueued((Packet<ServerGamePacketListener>) this.pongQueue.poll());
+                    PacketUtil.sendQueued((Packet<?>) this.pongQueue.poll());
                 }
             }
             if (this.pendingDisable) {
                 if (this.modeSetting.is("Delay")) {
-                    PacketUtil.sendQueued(new ServerboundMovePlayerPacket.Pos(mc.player.getX() + 1337.0, mc.player.getY(), mc.player.getZ() + 1337.0, mc.player.onGround()));
+                    PacketUtil.sendQueued(new ServerboundMovePlayerPacket.Pos(mc.player.getX() + 1337.0, mc.player.getY(), mc.player.getZ() + 1337.0, mc.player.onGround(), mc.player.horizontalCollision));
                 } else {
                     PacketUtil.sendQueued(new ServerboundPlayerCommandPacket(mc.player, ServerboundPlayerCommandPacket.Action.START_FALL_FLYING));
                 }
                 while (!this.pongQueue.isEmpty()) {
-                    PacketUtil.sendQueued((Packet<ServerGamePacketListener>) this.pongQueue.poll());
+                    PacketUtil.sendQueued((Packet<?>) this.pongQueue.poll());
                 }
                 if (this.modeSetting.is("Packet")) {
                     for (int i = 1; i <= 4; ++i) {
@@ -197,7 +197,7 @@ extends Module {
             packetEvent.setCancelled(true);
         } else if (packetEvent.getPacket() instanceof ClientboundPlayerPositionPacket && this.modeSetting.is("Delay")) {
             while (!this.pongQueue.isEmpty()) {
-                PacketUtil.sendQueued((Packet<ServerGamePacketListener>) this.pongQueue.poll());
+                PacketUtil.sendQueued((Packet<?>) this.pongQueue.poll());
             }
             this.stuckState = 3;
             this.setEnabled(false);

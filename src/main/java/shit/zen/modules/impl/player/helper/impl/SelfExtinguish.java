@@ -69,7 +69,7 @@ extends HelperBase {
         this.currentState = SelfExtinguish.State.NONE;
         this.targetRotation = null;
         if (this.savedSlot != -1 && mc.player != null) {
-            mc.player.getInventory().selected = this.savedSlot;
+            mc.player.getInventory().setSelectedSlot(this.savedSlot);
         }
         this.savedSlot = -1;
         this.blockSlot = -1;
@@ -92,8 +92,8 @@ extends HelperBase {
             } else if (mc.player.onGround()) {
                 this.waterBucketSlot = ItemUtil.getSlot(Items.WATER_BUCKET);
                 if (this.waterBucketSlot != -1 && this.waterBucketSlot < 9) {
-                    this.savedSlot = mc.player.getInventory().selected;
-                    mc.player.getInventory().selected = this.waterBucketSlot;
+                    this.savedSlot = mc.player.getInventory().getSelectedSlot();
+                    mc.player.getInventory().setSelectedSlot(this.waterBucketSlot);
                     this.isAiming = true;
                     this.targetRotation = new Rotation(mc.player.getYRot(), 90.0f);
                     this.aimCooldown = 5;
@@ -104,7 +104,7 @@ extends HelperBase {
             this.isAiming = false;
             this.targetRotation = null;
             if (this.savedSlot != -1) {
-                mc.player.getInventory().selected = this.savedSlot;
+                mc.player.getInventory().setSelectedSlot(this.savedSlot);
             }
         }
     }
@@ -173,7 +173,7 @@ extends HelperBase {
             if (mc.hitResult != null && mc.hitResult.getType() == HitResult.Type.BLOCK && ((BlockHitResult)mc.hitResult).getBlockPos().above().equals(this.waterBlockPos)) {
                 int bucketSlot = ItemUtil.getSlot(Items.BUCKET);
                 if (bucketSlot != -1 && bucketSlot < 9) {
-                    mc.player.getInventory().selected = bucketSlot;
+                    mc.player.getInventory().setSelectedSlot(bucketSlot);
                     this.useItem(mc.player, mc.level, InteractionHand.MAIN_HAND);
                 }
                 Helper.removeWaterPlacement(this.waterBlockPos);
@@ -181,7 +181,7 @@ extends HelperBase {
                 ChatUtil.print("Failed to recycle water due to moving!");
             }
             if (this.savedSlot != -1) {
-                mc.player.getInventory().selected = this.savedSlot;
+                mc.player.getInventory().setSelectedSlot(this.savedSlot);
             }
             this.waterBlockPos = null;
         }

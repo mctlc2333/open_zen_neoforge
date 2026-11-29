@@ -94,7 +94,7 @@ public class Scaffold extends Module {
     @Override
     public void onEnable() {
         if (mc.player != null) {
-            this.oldSlot = mc.player.getInventory().selected;
+            this.oldSlot = mc.player.getInventory().getSelectedSlot();
             this.rots.setYawPitch(mc.player.getYRot() - 180.0f, mc.player.getXRot());
             this.lastRots.setYawPitch(mc.player.yRotO - 180.0f, mc.player.xRotO);
             this.currentPlacement = null;
@@ -122,7 +122,7 @@ public class Scaffold extends Module {
             mc.options.keyJump.setDown(jumpDown);
             mc.options.keyShift.setDown(shiftDown);
             mc.options.keyUse.setDown(false);
-            mc.player.getInventory().selected = this.oldSlot;
+            mc.player.getInventory().setSelectedSlot(this.oldSlot);
             this.canBuildNow = true;
             ClientBase.delayPackets.clear();
         }
@@ -141,7 +141,7 @@ public class Scaffold extends Module {
         if (mc.player == null || mc.level == null) return;
         if (event.getPacket() instanceof ClientboundSetEntityMotionPacket motion
                 && motion.getId() == mc.player.getId()) {
-            double length = new Vec3(motion.getXa() / 8000.0, 0.0, motion.getZa() / 8000.0).length();
+            double length = new Vec3((int)(motion.getMovement().x * 8000.0) / 8000.0, 0.0, (int)(motion.getMovement().z * 8000.0) / 8000.0).length();
             if (length >= 1.5) {
                 this.velocityDelay = 60;
             }
@@ -190,8 +190,8 @@ public class Scaffold extends Module {
                 break;
             }
         }
-        if (placeableSlot != -1 && mc.player.getInventory().selected != placeableSlot) {
-            mc.player.getInventory().selected = placeableSlot;
+        if (placeableSlot != -1 && mc.player.getInventory().getSelectedSlot() != placeableSlot) {
+            mc.player.getInventory().setSelectedSlot(placeableSlot);
         }
 
         boolean jumpHeld = InputConstants.isKeyDown(mc.getWindow().handle(), mc.options.keyJump.getKey().getValue());
@@ -243,10 +243,10 @@ public class Scaffold extends Module {
                 }
                 if (previousTarget != null) {
                     if (previousTarget.getYaw() != rotationToBlock.getYaw()) {
-                        PacketUtil.sendQueued(new ServerboundMovePlayerPacket.Rot(yaw, rotationToBlock.getPitch(), mc.player.onGround()));
+                        PacketUtil.sendQueued(new ServerboundMovePlayerPacket.Rot(yaw, rotationToBlock.getPitch(), mc.player.onGround(), mc.player.horizontalCollision));
                     }
                 } else {
-                    PacketUtil.sendQueued(new ServerboundMovePlayerPacket.Rot(yaw, rotationToBlock.getPitch(), mc.player.onGround()));
+                    PacketUtil.sendQueued(new ServerboundMovePlayerPacket.Rot(yaw, rotationToBlock.getPitch(), mc.player.onGround(), mc.player.horizontalCollision));
                 }
                 this.doSnap();
                 this.onTick(event);
@@ -372,15 +372,15 @@ public class Scaffold extends Module {
         if (target == null || mc.player == null) return false;
         Vec3 blockCenter = new Vec3(target.position.getX() + 0.5, target.position.getY() + 0.5f, target.position.getZ() + 0.5);
         Vec3 hitPoint = blockCenter.add(new Vec3(
-                target.facing.getNormal().getX() * 0.5,
-                target.facing.getNormal().getY() * 0.5,
-                target.facing.getNormal().getZ() * 0.5));
+                target.facing.normal().getX() * 0.5,
+                target.facing.normal().getY() * 0.5,
+                target.facing.normal().getZ() * 0.5));
         Rotation currentTarget = RotationHandler.targetRotation;
         if (currentTarget == null) return false;
         Vec3 eye = mc.player.getEyePosition();
         Vec3 toBlock = hitPoint.subtract(eye);
         return toBlock.lengthSqr() <= 20.25
-                && toBlock.normalize().dot(Vec3.atLowerCornerOf(target.facing.getNormal().multiply(-1)).normalize()) >= 0.0;
+                && toBlock.normalize().dot(Vec3.atLowerCornerOf(target.facing.normal().multiply(-1)).normalize()) >= 0.0;
     }
 
     private void resetSnap() {
@@ -447,14 +447,14 @@ public class Scaffold extends Module {
         Vec3 center = new Vec3(pos.getX() + 0.5, pos.getY() + 0.5f, pos.getZ() + 0.5);
         for (Direction direction : Direction.values()) {
             Vec3 offsetCenter = center.add(new Vec3(
-                    direction.getNormal().getX() * 0.5,
-                    direction.getNormal().getY() * 0.5,
-                    direction.getNormal().getZ() * 0.5));
-            BlockPos offset = pos.offset(direction.getNormal());
+                    direction.normal().getX() * 0.5,
+                    direction.normal().getY() * 0.5,
+                    direction.normal().getZ() * 0.5));
+            BlockPos offset = pos.offset(direction.normal());
             if (mc.level.getBlockState(offset).entityCanStandOnFace(mc.level, offset, mc.player, direction)) {
                 Vec3 delta = offsetCenter.subtract(from);
                 if (delta.lengthSqr() <= 20.25
-                        && delta.normalize().dot(Vec3.atLowerCornerOf(direction.getNormal()).normalize()) >= 0.0) {
+                        && delta.normalize().dot(Vec3.atLowerCornerOf(direction.normal()).normalize()) >= 0.0) {
                     this.currentPlacement = new PlacementTarget(new BlockPos(offset.getX(), offset.getY(), offset.getZ()), direction.getOpposite());
                     return true;
                 }

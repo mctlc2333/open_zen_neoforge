@@ -276,10 +276,10 @@ public class OpalNameTag extends NameTagStyle {
     public void onPacket(PacketEvent packetEvent) {
         if (!(packetEvent.getPacket() instanceof ClientboundSetScorePacket packet)) return;
         if (mc.level == null || mc.player == null) return;
-        String objective = packet.getObjectiveName();
+        String objective = packet.objectiveName();
         if (!"belowHealth".equals(objective) && !"health".equals(objective)) return;
-        if (packet.getOwner().equals(mc.player.getGameProfile().name())) return;
-        scoreboardHealthMap.computeIfAbsent(packet.getOwner(), k -> new AtomicInteger()).set(packet.getScore());
+        if (packet.owner().equals(mc.player.getGameProfile().name())) return;
+        scoreboardHealthMap.computeIfAbsent(packet.owner(), k -> new AtomicInteger()).set(packet.score());
     }
 
     private String getDecodedName(String name) {

@@ -51,7 +51,7 @@ extends Module {
         if (this.tickCounter == 1) {
             this.boostPhase = 1;
             for (int i = 0; i < 20; ++i) {
-                PacketUtil.sendQueued(new ServerboundMovePlayerPacket.StatusOnly(false));
+                PacketUtil.sendQueued(new ServerboundMovePlayerPacket.StatusOnly(false, false));
             }
         }
         ++this.tickCounter;
@@ -65,7 +65,7 @@ extends Module {
         Packet<?> packet = packetEvent.getPacket();
         if (packetEvent.isIncoming()) {
             ClientboundSetEntityMotionPacket clientboundSetEntityMotionPacket;
-            if (packet instanceof ClientboundSetEntityMotionPacket && (clientboundSetEntityMotionPacket = (ClientboundSetEntityMotionPacket)packet).getId() == mc.player.getId() && (double)clientboundSetEntityMotionPacket.getYa() / 8000.0 < 0.0) {
+            if (packet instanceof ClientboundSetEntityMotionPacket && (clientboundSetEntityMotionPacket = (ClientboundSetEntityMotionPacket)packet).getId() == mc.player.getId() && (double)(int)(clientboundSetEntityMotionPacket.getMovement().y * 8000.0) / 8000.0 < 0.0) {
                 this.toggle();
             }
             if (packetEvent.getPacket() instanceof ClientboundPlayerPositionPacket) {
@@ -96,7 +96,7 @@ extends Module {
             this.fallbackTicks = 0;
         } else if (this.flagState == 2) {
             for (int i = 0; i < 2; ++i) {
-                PacketUtil.sendQueued(new ServerboundMovePlayerPacket.StatusOnly(false));
+                PacketUtil.sendQueued(new ServerboundMovePlayerPacket.StatusOnly(false, false));
             }
             this.skipPacket = 1;
             this.flagState = 0;

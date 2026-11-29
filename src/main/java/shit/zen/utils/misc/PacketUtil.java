@@ -29,9 +29,9 @@ import net.minecraft.world.InteractionHand;
 
 public final class PacketUtil
 extends ClientBase {
-    public static final ArrayList<Packet<ServerGamePacketListener>> queuedPackets = new ArrayList<>();
+    public static final ArrayList<Packet<?>> queuedPackets = new ArrayList<>();
 
-    public static boolean shouldBypass(Packet<ServerGamePacketListener> packet) {
+    public static boolean shouldBypass(Packet<?> packet) {
         PacketSendEvent packetSendEvent = new PacketSendEvent(packet);
         ZenClient.getInstance().getEventBus().call(packetSendEvent);
         if (packetSendEvent.isCancelled()) {
@@ -136,7 +136,7 @@ extends ClientBase {
         return mc.player.tickCount <= 60;
     }
 
-    public static void sendQueued(Packet<ServerGamePacketListener> packet) {
+    public static void sendQueued(Packet<?> packet) {
         if (mc.player == null) {
             return;
         }
@@ -144,7 +144,7 @@ extends ClientBase {
         mc.player.connection.send(packet);
     }
 
-    public static void send(Packet<ServerGamePacketListener> packet) {
+    public static void send(Packet<?> packet) {
         if (mc.player == null) {
             return;
         }

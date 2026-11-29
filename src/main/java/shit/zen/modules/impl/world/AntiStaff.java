@@ -33,7 +33,7 @@ public class AntiStaff extends Module {
             if (clientboundPlayerInfoUpdatePacket.actions().contains(ClientboundPlayerInfoUpdatePacket.Action.ADD_PLAYER)) {
                 for (ClientboundPlayerInfoUpdatePacket.Entry entry : clientboundPlayerInfoUpdatePacket.entries()) {
                     if (entry.profile() != null) {
-                        String name = entry.profile().getName();
+                        String name = entry.profile().name();
                         if (name != null && !name.isEmpty() && list.contains(name)) {
                             this.exitGame();
                         }

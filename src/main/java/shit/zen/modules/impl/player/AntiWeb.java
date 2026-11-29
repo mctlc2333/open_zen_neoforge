@@ -64,7 +64,7 @@ public class AntiWeb extends Module {
             mc.options.keyUse.setDown(false);
         }
         if (this.savedHotbarSlot != -1 && mc.player != null) {
-            mc.player.getInventory().selected = this.savedHotbarSlot;
+            mc.player.getInventory().setSelectedSlot(this.savedHotbarSlot);
             PlayerUtil.sendCarriedItem();
         }
         this.reset();
@@ -150,15 +150,15 @@ public class AntiWeb extends Module {
                 }
                 if (this.sentUsePacket) break;
                 if (this.savedHotbarSlot == -1) {
-                    this.savedHotbarSlot = mc.player.getInventory().selected;
+                    this.savedHotbarSlot = mc.player.getInventory().getSelectedSlot();
                 }
-                mc.player.getInventory().selected = this.waterBucketSlot;
+                mc.player.getInventory().setSelectedSlot(this.waterBucketSlot);
                 PlayerUtil.sendCarriedItem();
                 Vec3 eye = mc.player.getEyePosition();
                 Vec3 target = Vec3.atCenterOf(this.webPos).add(0.0, 0.5, 0.0);
                 targetRotation = RotationUtil.exactRotation(eye, target);
                 PacketUtil.sendQueued(new ServerboundMovePlayerPacket.Rot(
-                        targetRotation.getYaw(), targetRotation.getPitch(), mc.player.onGround()));
+                        targetRotation.getYaw(), targetRotation.getPitch(), mc.player.onGround(), mc.player.horizontalCollision));
                 PacketUtil.sendPredictive(n -> PacketUtil.useItemPacket(InteractionHand.MAIN_HAND, n));
                 this.sentUsePacket = true;
             }
@@ -178,7 +178,7 @@ public class AntiWeb extends Module {
                     return;
                 }
                 if (mc.player.getMainHandItem().getItem() != Items.BUCKET) {
-                    mc.player.getInventory().selected = this.waterBucketSlot;
+                    mc.player.getInventory().setSelectedSlot(this.waterBucketSlot);
                     PlayerUtil.sendCarriedItem();
                     targetRotation = null;
                     return;
@@ -236,7 +236,7 @@ public class AntiWeb extends Module {
             mc.options.keyUse.setDown(false);
         }
         if (this.savedHotbarSlot != -1 && mc.player != null) {
-            mc.player.getInventory().selected = this.savedHotbarSlot;
+            mc.player.getInventory().setSelectedSlot(this.savedHotbarSlot);
             PlayerUtil.sendCarriedItem();
             this.savedHotbarSlot = -1;
         }

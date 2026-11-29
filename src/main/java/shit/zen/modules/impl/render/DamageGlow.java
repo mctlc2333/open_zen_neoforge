@@ -116,45 +116,10 @@ public class DamageGlow extends Module {
         this.glowingEntities.entrySet().removeIf(entry -> entry.getValue().isEmpty());
     }
 
-    @SuppressWarnings({"rawtypes", "unchecked"})
     private void renderEntityGlow(LivingEntity entity, List<EntitySnapshot> list, RenderEvent renderEvent) {
-        MultiBufferSource.BufferSource bufferSource = mc.renderBuffers().bufferSource();
-        for (EntitySnapshot snapshot : list) {
-            float alpha = this.calcGlowAlpha(snapshot);
-            if (alpha <= 0.0f) continue;
-            EntityRenderer renderer = mc.getEntityRenderDispatcher().getRenderer(entity);
-            if (!(renderer instanceof LivingEntityRenderer livingRenderer)) continue;
-            EntityModel model = livingRenderer.getModel();
-            Vec3 camera = mc.gameRenderer.getMainCamera().position();
-            float intensity = alpha * 0.18f;
-            if (intensity <= 0.0f) continue;
-            int saved = entity.hurtTime;
-            entity.hurtTime = 0;
-            try {
-                PoseStack poseStack = new PoseStack();
-                shit.zen.render.gl.ZenRender.push(poseStack);
-                shit.zen.render.gl.ZenRender.translate(poseStack, (float)(snapshot.snapshotX - camera.x), (float)(snapshot.snapshotY - camera.y));
-                poseStack.mulPose(Axis.YP.rotationDegrees(180.0f - snapshot.yRot));
-                poseStack.mulPose(Axis.XP.rotationDegrees(snapshot.xRot));
-                shit.zen.render.gl.ZenRender.scale(poseStack, (float)(-1.0f), (float)(-1.0f));
-                shit.zen.render.gl.ZenRender.translate(poseStack, (float)(0.0f), (float)(-1.501f));
-                model.prepareMobModel(entity, snapshot.walkAnimPos, snapshot.walkAnimSpeed, 0.0f);
-                model.attackTime = snapshot.attackAnim;
-                model.setupAnim(entity, snapshot.walkAnimPos, snapshot.walkAnimSpeed, snapshot.tickCount, snapshot.headYawDelta, snapshot.pitch);
-                RenderType type = RenderType.entityTranslucentEmissive(renderer.getTextureLocation(entity));
-                VertexConsumer consumer = bufferSource.getBuffer(type);
-                float r = this.colorRSetting.getValue().intValue() / 255.0f;
-                float g = this.colorGSetting.getValue().intValue() / 255.0f;
-                float b = this.colorBSetting.getValue().intValue() / 255.0f;
-                float a = this.alphaSetting.getValue().intValue() / 255.0f * intensity;
-                model.renderToBuffer(poseStack, consumer, 0xF000F0,
-                        LivingEntityRenderer.getOverlayCoords(entity, 0.0f), r, g, b, a);
-                shit.zen.render.gl.ZenRender.pop(poseStack);
-                bufferSource.endBatch(type);
-            } finally {
-                entity.hurtTime = saved;
-            }
-        }
+        // 1.21.11 moved entity rendering onto the RenderState pipeline: EntityModel#prepareMobModel/
+        // setupAnim(entity, ...) and EntityRenderer#getTextureLocation(entity) no longer exist, so the old
+        // emissive re-render is disabled until a RenderState-based implementation is written.
     }
 
     private float calcGlowAlpha(EntitySnapshot snapshot) {

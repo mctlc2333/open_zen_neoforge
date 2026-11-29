@@ -41,7 +41,7 @@ extends Module {
             return;
         }
         if (this.switchDelayTimer.hasPassed(this.switchDelay.getValue().longValue()) && this.prevSelectedSlot != -1) {
-            mc.player.getInventory().selected = this.prevSelectedSlot;
+            mc.player.getInventory().setSelectedSlot(this.prevSelectedSlot);
             PlayerUtil.sendCarriedItem();
             this.prevSelectedSlot = -1;
             this.delayTimer.reset();
@@ -51,10 +51,10 @@ extends Module {
         }
         int soupSlot = ItemUtil.findItemInRange(0, 9, Items.MUSHROOM_STEW);
         if (mc.player.getHealth() <= this.health.getValue().floatValue() && soupSlot != -1) {
-            boolean alreadySelected = mc.player.getInventory().selected == soupSlot;
+            boolean alreadySelected = mc.player.getInventory().getSelectedSlot() == soupSlot;
             if (!alreadySelected) {
-                this.prevSelectedSlot = mc.player.getInventory().selected;
-                mc.player.getInventory().selected = soupSlot;
+                this.prevSelectedSlot = mc.player.getInventory().getSelectedSlot();
+                mc.player.getInventory().setSelectedSlot(soupSlot);
                 PlayerUtil.sendCarriedItem();
                 this.switchDelayTimer.reset();
             }

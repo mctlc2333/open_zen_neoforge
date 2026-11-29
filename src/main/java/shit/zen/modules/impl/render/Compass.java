@@ -38,7 +38,10 @@ extends Module {
         if (mc.level == null) {
             return null;
         }
-        return mc.level.dimensionType().natural() ? mc.level.getSharedSpawnPos() : null;
+        if (mc.level.dimension() != net.minecraft.world.level.Level.OVERWORLD) {
+            return null;
+        }
+        return mc.level.getRespawnData().globalPos().pos();
     }
 
     private boolean hasPlayer() {

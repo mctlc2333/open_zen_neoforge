@@ -64,13 +64,13 @@ extends Module {
                     return;
                 }
                 BlockHitResult blockHit;
-                if (mc.hitResult != null && mc.hitResult.getType() == HitResult.Type.BLOCK && (bestSlot = this.getBestTool((blockHit = (BlockHitResult)mc.hitResult).getBlockPos())) != -1 && bestSlot != mc.player.getInventory().selected) {
-                    this.previousSlot = mc.player.getInventory().selected;
-                    mc.player.getInventory().selected = bestSlot;
+                if (mc.hitResult != null && mc.hitResult.getType() == HitResult.Type.BLOCK && (bestSlot = this.getBestTool((blockHit = (BlockHitResult)mc.hitResult).getBlockPos())) != -1 && bestSlot != mc.player.getInventory().getSelectedSlot()) {
+                    this.previousSlot = mc.player.getInventory().getSelectedSlot();
+                    mc.player.getInventory().setSelectedSlot(bestSlot);
                 }
             }
         } else if (!mc.gameMode.isDestroying() && this.switchBack.getValue() && this.previousSlot != -1) {
-            mc.player.getInventory().selected = this.previousSlot;
+            mc.player.getInventory().setSelectedSlot(this.previousSlot);
             this.previousSlot = -1;
         }
     }

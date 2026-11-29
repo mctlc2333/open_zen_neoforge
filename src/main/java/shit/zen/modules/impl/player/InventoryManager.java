@@ -93,7 +93,7 @@ public class InventoryManager extends Module {
     private boolean wasSprinting = false;
     private boolean skipNextTick = false;
     private boolean justClosedInventory = false;
-    private final Queue<Packet<ServerGamePacketListener>> pendingPackets = new ConcurrentLinkedQueue<>();
+    private final Queue<Packet<?>> pendingPackets = new ConcurrentLinkedQueue<>();
     private int sprintDelayTicks = 0;
 
     public InventoryManager() {
@@ -175,7 +175,7 @@ public class InventoryManager extends Module {
                         || packet instanceof ServerboundContainerClosePacket)) {
             ChatUtil.print("Cancelled Inventory Packet: " + packet.getClass().getName());
             event.setCancelled(true);
-            Packet<ServerGamePacketListener> typed = (Packet<ServerGamePacketListener>) packet;
+            Packet<?> typed = (Packet<?>) packet;
             this.pendingPackets.add(typed);
         }
     }
@@ -205,7 +205,7 @@ public class InventoryManager extends Module {
             return;
         }
         while (!this.pendingPackets.isEmpty()) {
-            Packet<ServerGamePacketListener> packet = this.pendingPackets.poll();
+            Packet<?> packet = this.pendingPackets.poll();
             ChatUtil.print("Releasing Packet: " + packet.getClass().getName());
             PacketUtil.sendQueued(packet);
         }

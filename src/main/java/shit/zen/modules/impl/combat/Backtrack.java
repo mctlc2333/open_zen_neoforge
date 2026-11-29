@@ -160,7 +160,7 @@ public class Backtrack extends Module {
         if (tracker == null) return;
         if (mc.player == null || mc.level == null) return;
         if (event.isCancelled()) return;
-        Packet<ClientGamePacketListener> packet = event.getPacket();
+        Packet<?> packet = event.getPacket();
         if (packet instanceof ClientboundMoveEntityPacket move && move.hasPosition()) {
             Entity entity = move.getEntity(mc.level);
             if (entity != null && entity.getId() == tracker.player.getId()) {

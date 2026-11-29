@@ -68,7 +68,7 @@ public class NoSlow extends Module {
             () -> this.isGrimSlowMode() && this.bowNoSlow.getValue());
 
     private final Timer timer = new Timer();
-    private final Queue<Packet<ClientGamePacketListener>> inboundQueue = new ArrayDeque<>();
+    private final Queue<Packet<?>> inboundQueue = new ArrayDeque<>();
     private final Queue<ServerboundPongPacket> pongQueue = new ArrayDeque<>();
     private InteractionHand useHand     = InteractionHand.MAIN_HAND;
     private InteractionHand lastUseHand = InteractionHand.MAIN_HAND;
@@ -223,7 +223,7 @@ public class NoSlow extends Module {
         if (event.getPacket() instanceof ServerboundUseItemOnPacket useOnPacket
                 && this.didSwapHand
                 && useOnPacket.getHand() == this.useHand
-                && mc.player.getInventory().selected == this.swapInitSlot) {
+                && mc.player.getInventory().getSelectedSlot() == this.swapInitSlot) {
             InteractionHand other = useOnPacket.getHand() == InteractionHand.MAIN_HAND
                     ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
             PacketUtil.sendQueued(new ServerboundUseItemOnPacket(other, useOnPacket.getHitResult(), useOnPacket.getSequence()));
@@ -258,7 +258,7 @@ public class NoSlow extends Module {
         Item item = stack.getItem();
         boolean isBow = item instanceof BowItem;
         boolean isCrossbow = item instanceof CrossbowItem;
-        boolean isEdible = stack.isEdible();
+        boolean isEdible = stack.get(net.minecraft.core.component.DataComponents.FOOD) != null;
         boolean isPotion = item instanceof PotionItem;
         if (isBow && this.crossbowNoSlow.getValue()) {
             event.setSlowDown(mc.player.tickCount % 3 != 0);
@@ -278,7 +278,7 @@ public class NoSlow extends Module {
         if (mc.player == null) return;
         this.didSwapHand = true;
         this.lastUseHand = hand;
-        this.swapInitSlot = mc.player.getInventory().selected;
+        this.swapInitSlot = mc.player.getInventory().getSelectedSlot();
         this.useHand = hand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
         this.sendSwapOffhand();
         if (count > 0) {
@@ -345,7 +345,7 @@ public class NoSlow extends Module {
         }
         if (this.useState == UseState.IDLE) {
             this.useState = UseState.WAITING;
-            this.savedHotbarSlot = mc.player.getInventory().selected;
+            this.savedHotbarSlot = mc.player.getInventory().getSelectedSlot();
             return;
         }
         if (this.useState == UseState.USING) {
@@ -396,7 +396,7 @@ public class NoSlow extends Module {
         ItemUseAnimation anim = stack.getUseAnimation();
         if (anim != ItemUseAnimation.EAT && anim != ItemUseAnimation.DRINK) return false;
         Item item = stack.getItem();
-        return stack.isEdible() && this.potionNoSlow.getValue()
+        return stack.get(net.minecraft.core.component.DataComponents.FOOD) != null && this.potionNoSlow.getValue()
                 || item instanceof PotionItem && this.shieldNoSlow.getValue();
     }
 
@@ -484,7 +484,7 @@ public class NoSlow extends Module {
 
     private void queueInboundPacket(Packet<?> packet) {
         @SuppressWarnings("unchecked")
-        Packet<ClientGamePacketListener> typed = (Packet<ClientGamePacketListener>) packet;
+        Packet<?> typed = (Packet<?>) packet;
         this.inboundQueue.add(typed);
     }
 
@@ -494,7 +494,7 @@ public class NoSlow extends Module {
             return;
         }
         while (!this.inboundQueue.isEmpty()) {
-            Packet<ClientGamePacketListener> packet = this.inboundQueue.poll();
+            Packet<?> packet = this.inboundQueue.poll();
             try {
                 packet.handle(mc.getConnection());
             } catch (Exception e) {

@@ -209,9 +209,9 @@ extends Module {
             return;
         }
         if (this.savedHotbarSlot == -1) {
-            this.savedHotbarSlot = mc.player.getInventory().selected;
+            this.savedHotbarSlot = mc.player.getInventory().getSelectedSlot();
         }
-        mc.player.getInventory().selected = blockSlot;
+        mc.player.getInventory().setSelectedSlot(blockSlot);
         targetRotation = RotationUtil.rotationToBlock(hit.getBlockPos(), 0.0f);
         InteractionResult interactionResult = mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, hit);
         if (interactionResult.consumesAction()) {
@@ -228,7 +228,7 @@ extends Module {
 
     private void restoreSlot() {
         if (this.savedHotbarSlot != -1) {
-            mc.player.getInventory().selected = this.savedHotbarSlot;
+            mc.player.getInventory().setSelectedSlot(this.savedHotbarSlot);
             this.savedHotbarSlot = -1;
         }
     }
@@ -247,7 +247,7 @@ extends Module {
     }
 
     private boolean isSolidBlock(BlockPos blockPos) {
-        return mc.level.getBlockState(blockPos).isSolidRender(mc.level, blockPos);
+        return mc.level.getBlockState(blockPos).isSolidRender();
     }
 
     private BlockHitResult getPlacementHitResult(BlockPos placePos) {

@@ -61,10 +61,10 @@ public class MidPearl extends Module {
     @Override
     public void onDisable() {
         if (this.pearlSavedSlot != -1 && mc.player != null) {
-            mc.player.getInventory().selected = this.pearlSavedSlot;
+            mc.player.getInventory().setSelectedSlot(this.pearlSavedSlot);
         }
         if (this.rodSavedSlot != -1 && mc.player != null) {
-            mc.player.getInventory().selected = this.rodSavedSlot;
+            mc.player.getInventory().setSelectedSlot(this.rodSavedSlot);
         }
         this.reset();
     }
@@ -120,7 +120,7 @@ public class MidPearl extends Module {
         if (this.postThrowTicks > 0) {
             --this.postThrowTicks;
             if (this.postThrowTicks == 0 && this.rodSavedSlot != -1) {
-                mc.player.getInventory().selected = this.rodSavedSlot;
+                mc.player.getInventory().setSelectedSlot(this.rodSavedSlot);
                 this.rodSavedSlot = -1;
             }
         }
@@ -128,7 +128,7 @@ public class MidPearl extends Module {
             --this.disableDelay;
             if (this.disableDelay == 0) {
                 if (this.pearlSavedSlot != -1) {
-                    mc.player.getInventory().selected = this.pearlSavedSlot;
+                    mc.player.getInventory().setSelectedSlot(this.pearlSavedSlot);
                 }
                 this.reset();
             }
@@ -211,8 +211,8 @@ public class MidPearl extends Module {
         if (this.throwPhaseActive) return;
         this.throwPhaseActive = true;
         this.preThrowTicks = 2;
-        this.rodSavedSlot = mc.player.getInventory().selected;
-        mc.player.getInventory().selected = slot;
+        this.rodSavedSlot = mc.player.getInventory().getSelectedSlot();
+        mc.player.getInventory().setSelectedSlot(slot);
     }
 
     private void throwPearl() {
@@ -245,11 +245,11 @@ public class MidPearl extends Module {
                 int slot = ItemUtil.getSlot(Items.ENDER_PEARL);
                 if (slot != -1 && slot < 9) {
                     this.pearlSlotSelected = true;
-                    this.pearlSavedSlot = mc.player.getInventory().selected;
+                    this.pearlSavedSlot = mc.player.getInventory().getSelectedSlot();
                     if (KillAura.INSTANCE != null && KillAura.INSTANCE.isEnabled()) {
                         KillAura.INSTANCE.setEnabled(false);
                     }
-                    mc.player.getInventory().selected = slot;
+                    mc.player.getInventory().setSelectedSlot(slot);
                 }
             }
         } else if (this.pearlSlotSelected) {

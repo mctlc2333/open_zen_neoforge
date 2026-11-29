@@ -136,19 +136,19 @@ public class AutoOffHand extends Module {
         if (mc.screen instanceof AbstractContainerScreen) return;
         if (slot >= 9 && this.getEmptyHotbarSlot() == -1) return;
         mc.options.keyUse.setDown(false);
-        final int savedSlot = mc.player.getInventory().selected;
+        final int savedSlot = mc.player.getInventory().getSelectedSlot();
         if (slot >= 9) {
             // 1.21.11 removed ServerboundPickItemPacket, and the replacement (a container click swap) cannot be
             // driven reliably from a client-side module. Inventory-slot offhand swaps are therefore skipped
             // and only hotbar slots are honoured.
             return;
         } else {
-            mc.player.getInventory().selected = slot;
-            PacketUtil.sendQueued(new ServerboundSetCarriedItemPacket(mc.player.getInventory().selected));
+            mc.player.getInventory().setSelectedSlot(slot);
+            PacketUtil.sendQueued(new ServerboundSetCarriedItemPacket(mc.player.getInventory().getSelectedSlot()));
             PacketUtil.sendQueued(new ServerboundPlayerActionPacket(
                     ServerboundPlayerActionPacket.Action.SWAP_ITEM_WITH_OFFHAND, BlockPos.ZERO, Direction.DOWN));
             PacketUtil.sendQueued(new ServerboundSetCarriedItemPacket(savedSlot));
-            mc.player.getInventory().selected = savedSlot;
+            mc.player.getInventory().setSelectedSlot(savedSlot);
         }
         ThreadPool.submit(() -> this.equipCooldown = (int) (3.0f + this.getPing() / 25.0f));
     }

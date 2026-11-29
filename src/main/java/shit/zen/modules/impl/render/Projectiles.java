@@ -280,7 +280,7 @@ public class Projectiles extends Module {
             HitResult bestHit = blockHit;
             List<Entity> nearby = mc.level.getEntities(entity,
                     entity.getBoundingBox().expandTowards(dx, dy, dz).inflate(1.0),
-                    e -> e.canBeCollidedWith() && e != projectile.getOwner());
+                    e -> e.isPickable() && e != projectile.getOwner());
             double bestDistSq = start.distanceToSqr(blockHit.getLocation());
             for (Entity other : nearby) {
                 if (!(other instanceof LivingEntity)) continue;
@@ -425,7 +425,7 @@ public class Projectiles extends Module {
             if (blockHit.getType() != HitResult.Type.MISS) {
                 return new SimulationResult(path, blockHit);
             }
-            Arrow arrow = new Arrow(mc.level, x, y, z);
+            Arrow arrow = new Arrow(mc.level, x, y, z, ItemStack.EMPTY, ItemStack.EMPTY);
             EntityHitResult entityHit = ProjectileUtil.getEntityHitResult(mc.level, arrow, start, end,
                     arrow.getBoundingBox().expandTowards(new Vec3(dx, dy, dz)).inflate(1.0),
                     e -> Projectiles.isPlayerOwnedProjectile(localPlayer, e));
@@ -493,7 +493,7 @@ public class Projectiles extends Module {
             double bestDist = 0.0;
             for (Entity other : entities) {
                 if (!(other instanceof LivingEntity) || other instanceof EnderMan
-                        || !other.canBeCollidedWith() || other.equals(localPlayer)) continue;
+                        || !other.isPickable() || other.equals(localPlayer)) continue;
                 AABB otherBox = other.getBoundingBox().expandTowards(0.3, 0.3, 0.3);
                 EntityHitResult ehit = RayTraceUtil.getEntityHit(otherBox, start, end);
                 if (ehit == null) continue;

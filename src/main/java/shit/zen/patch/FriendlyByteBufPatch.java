@@ -14,10 +14,11 @@ import shit.zen.modules.impl.render.NameProtect;
 public class FriendlyByteBufPatch extends ClientBase {
     public static MutableComponent readUtfWithNameProtection(String json) {
         String filtered = NameProtect.replacePlayerName(json);
-        return ComponentSerialization.CODEC
+        Component parsed = ComponentSerialization.CODEC
                 .parse(com.mojang.serialization.JsonOps.INSTANCE, com.google.gson.JsonParser.parseString(filtered))
                 .result()
-                .orElse(Component.empty());
+                .orElseGet(Component::empty);
+        return parsed instanceof MutableComponent mutable ? mutable : Component.literal(parsed.getString());
     }
 
     /**

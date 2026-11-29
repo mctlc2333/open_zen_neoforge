@@ -91,10 +91,10 @@ extends Module {
         }
         if (projectileSlot == -1) return;
         if (--this.ticksUntilThrow == 0) {
-            slot = mc.player.getInventory().selected;
+            slot = mc.player.getInventory().getSelectedSlot();
             boolean shouldSwap = slot != projectileSlot;
             if (shouldSwap) {
-                mc.player.getInventory().selected = projectileSlot;
+                mc.player.getInventory().setSelectedSlot(projectileSlot);
                 PlayerUtil.sendCarriedItem();
                 this.savedSlot = slot;
             }
@@ -129,7 +129,7 @@ extends Module {
             return;
         }
         if (this.savedSlot != -1) {
-            mc.player.getInventory().selected = this.savedSlot;
+            mc.player.getInventory().setSelectedSlot(this.savedSlot);
             this.savedSlot = -1;
             RotationHandler.isRotating = false;
         }

@@ -47,7 +47,7 @@ extends Module {
                 endCrystal.setId(addEntityPacket.getId());
                 if (mc.player.distanceTo(endCrystal) <= 4.0f) {
                     Rotation rotation = RotationUtil.entityRotation(endCrystal);
-                    mc.getConnection().send(new ServerboundMovePlayerPacket.PosRot(mc.player.getX(), mc.player.getY(), mc.player.getZ(), rotation.getYaw(), rotation.getPitch(), mc.player.onGround()));
+                    mc.getConnection().send(new ServerboundMovePlayerPacket.PosRot(mc.player.getX(), mc.player.getY(), mc.player.getZ(), rotation.getYaw(), rotation.getPitch(), mc.player.onGround(), mc.player.horizontalCollision));
                     PacketUtil.sendPredictive(seq -> PacketUtil.useItemPacket(InteractionHand.MAIN_HAND, seq));
                     float prevYaw = mc.player.getYRot();
                     float prevPitch = mc.player.getXRot();

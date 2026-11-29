@@ -468,7 +468,7 @@ public class XRay extends Module {
         buffer.end();
     }
 
-    private void renderTracers(PoseStack poseStack) {
+    private void renderTracers(Object poseStack) {
         float screenWidth = mc.getWindow().getGuiScaledWidth();
         float screenHeight = mc.getWindow().getGuiScaledHeight();
         float centerX = screenWidth / 2.0F;
@@ -501,7 +501,7 @@ public class XRay extends Module {
     }
 
     private void renderSingleTracer(BlockPos pos, BlockState state, Vec3 eyePos, double rangeSq, Vec3 cameraPos,
-                                    BufferBuilder buffer, PoseStack poseStack, float centerX, float centerY,
+                                    BufferBuilder buffer, Object poseStack, float centerX, float centerY,
                                     float screenWidth, float screenHeight) {
         Vec3 center = Vec3.atCenterOf(pos);
         if (center.subtract(eyePos).lengthSqr() > rangeSq) {
@@ -816,7 +816,7 @@ public class XRay extends Module {
         if (block == null) {
             return false;
         }
-        String path = block.builtInRegistryHolder().key().location().getPath();
+        String path = block.builtInRegistryHolder().key().identifier().getPath();
         return path.contains("_planks")
                 || path.contains("_log")
                 || path.contains("_fence")
@@ -831,7 +831,7 @@ public class XRay extends Module {
     }
 
     private Set<Block> getHostBlockSet(Block ore) {
-        String path = ore.builtInRegistryHolder().key().location().getPath();
+        String path = ore.builtInRegistryHolder().key().identifier().getPath();
         if (path.startsWith("nether_") || path.equals("ancient_debris")) {
             return NETHER_HOST_BLOCKS;
         }
@@ -868,9 +868,9 @@ public class XRay extends Module {
             return 0.0;
         }
         Block familyKey = family.stream()
-                .min(Comparator.comparing(candidate -> candidate.builtInRegistryHolder().key().location().toString()))
+                .min(Comparator.comparing(candidate -> candidate.builtInRegistryHolder().key().identifier().toString()))
                 .orElse(ore);
-        String cacheKey = chunkX + ":" + chunkZ + ":" + familyKey.builtInRegistryHolder().key().location();
+        String cacheKey = chunkX + ":" + chunkZ + ":" + familyKey.builtInRegistryHolder().key().identifier();
         ChunkState cached = this.chunkStateCache.get(cacheKey);
         if (cached == ChunkState.SUSPICIOUS) {
             return -5.0;
@@ -899,7 +899,7 @@ public class XRay extends Module {
         int baseZ = chunkZ << 4;
         for (int x = 0; x < 16; x++) {
             for (int z = 0; z < 16; z++) {
-                for (int y = mc.level.getMinY(); y < mc.level.getMaxBuildHeight(); y++) {
+                for (int y = mc.level.getMinY(); y < mc.level.getMaxY(); y++) {
                     if (this.isSameOreFamily(mc.level.getBlockState(new BlockPos(baseX + x, y, baseZ + z)).getBlock(), ore)) {
                         oreCount++;
                     }
@@ -1003,7 +1003,7 @@ public class XRay extends Module {
         if (block == null) {
             return false;
         }
-        return block.builtInRegistryHolder().key().location().getPath().contains("_ore");
+        return block.builtInRegistryHolder().key().identifier().getPath().contains("_ore");
     }
 
     private boolean isPatternSuspicious(List<BlockPos> blocks) {

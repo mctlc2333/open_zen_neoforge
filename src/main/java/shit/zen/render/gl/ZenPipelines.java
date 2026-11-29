@@ -26,7 +26,7 @@ public final class ZenPipelines {
 
     // ---------------------------------------------------------------- GUI / screen space
 
-    public static final RenderPipeline UI_COLOR = new ZenPipelineBuilder(ZEN_MESH_UNIFORMS)
+    public static final RenderPipeline UI_COLOR = RenderPipeline.builder(ZEN_MESH_UNIFORMS)
             .withLocation(Identifier.fromNamespaceAndPath("zen", "pipeline/ui_color"))
             .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.TRIANGLES)
             .withVertexShader(Identifier.fromNamespaceAndPath("zen", "shaders/core/zen_position_color.vert"))
@@ -37,7 +37,7 @@ public final class ZenPipelines {
             .withCull(false)
             .build();
 
-    public static final RenderPipeline UI_TEXTURED = new ZenPipelineBuilder(ZEN_MESH_UNIFORMS)
+    public static final RenderPipeline UI_TEXTURED = RenderPipeline.builder(ZEN_MESH_UNIFORMS)
             .withLocation(Identifier.fromNamespaceAndPath("zen", "pipeline/ui_textured"))
             .withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.TRIANGLES)
             .withVertexShader(Identifier.fromNamespaceAndPath("zen", "shaders/core/zen_position_tex_color.vert"))
@@ -51,7 +51,7 @@ public final class ZenPipelines {
 
     // ---------------------------------------------------------------- world space
 
-    public static final RenderPipeline WORLD_COLOR = new ZenPipelineBuilder(ZEN_MESH_UNIFORMS)
+    public static final RenderPipeline WORLD_COLOR = RenderPipeline.builder(ZEN_MESH_UNIFORMS)
             .withLocation(Identifier.fromNamespaceAndPath("zen", "pipeline/world_color"))
             .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.TRIANGLES)
             .withVertexShader(Identifier.fromNamespaceAndPath("zen", "shaders/core/zen_position_color.vert"))
@@ -62,7 +62,7 @@ public final class ZenPipelines {
             .withCull(false)
             .build();
 
-    public static final RenderPipeline WORLD_COLOR_DEPTH = new ZenPipelineBuilder(ZEN_MESH_UNIFORMS)
+    public static final RenderPipeline WORLD_COLOR_DEPTH = RenderPipeline.builder(ZEN_MESH_UNIFORMS)
             .withLocation(Identifier.fromNamespaceAndPath("zen", "pipeline/world_color_depth"))
             .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.TRIANGLES)
             .withVertexShader(Identifier.fromNamespaceAndPath("zen", "shaders/core/zen_position_color.vert"))
@@ -73,7 +73,7 @@ public final class ZenPipelines {
             .withCull(false)
             .build();
 
-    public static final RenderPipeline WORLD_LINES = new ZenPipelineBuilder(ZEN_MESH_UNIFORMS)
+    public static final RenderPipeline WORLD_LINES = RenderPipeline.builder(ZEN_MESH_UNIFORMS)
             .withLocation(Identifier.fromNamespaceAndPath("zen", "pipeline/world_lines"))
             .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.DEBUG_LINES)
             .withVertexShader(Identifier.fromNamespaceAndPath("zen", "shaders/core/zen_position_color.vert"))
@@ -84,7 +84,7 @@ public final class ZenPipelines {
             .withCull(false)
             .build();
 
-    public static final RenderPipeline WORLD_LINES_DEPTH = new ZenPipelineBuilder(ZEN_MESH_UNIFORMS)
+    public static final RenderPipeline WORLD_LINES_DEPTH = RenderPipeline.builder(ZEN_MESH_UNIFORMS)
             .withLocation(Identifier.fromNamespaceAndPath("zen", "pipeline/world_lines_depth"))
             .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.DEBUG_LINES)
             .withVertexShader(Identifier.fromNamespaceAndPath("zen", "shaders/core/zen_position_color.vert"))
@@ -95,7 +95,7 @@ public final class ZenPipelines {
             .withCull(false)
             .build();
 
-    public static final RenderPipeline WORLD_TEXTURED = new ZenPipelineBuilder(ZEN_MESH_UNIFORMS)
+    public static final RenderPipeline WORLD_TEXTURED = RenderPipeline.builder(ZEN_MESH_UNIFORMS)
             .withLocation(Identifier.fromNamespaceAndPath("zen", "pipeline/world_textured"))
             .withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.TRIANGLES)
             .withVertexShader(Identifier.fromNamespaceAndPath("zen", "shaders/core/zen_position_tex_color.vert"))
@@ -108,17 +108,5 @@ public final class ZenPipelines {
             .build();
 
     private ZenPipelines() {
-    }
-
-    /**
-     * {@code RenderPipeline.Builder#withSnippet} is not public, but it is reachable from a subclass, so the
-     * uniform-block snippet is folded in through this tiny wrapper instead of chaining it on the builder.
-     */
-    private static final class ZenPipelineBuilder extends RenderPipeline.Builder {
-        private ZenPipelineBuilder(RenderPipeline.Snippet... snippets) {
-            for (RenderPipeline.Snippet snippet : snippets) {
-                withSnippet(snippet);
-            }
-        }
     }
 }

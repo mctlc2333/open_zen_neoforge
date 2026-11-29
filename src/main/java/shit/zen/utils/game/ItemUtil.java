@@ -308,12 +308,12 @@ extends ClientBase {
 
     public static double getAttackDamage(ItemStack itemStack) {
         double damage = 0.0;
-        Multimap<Attribute, AttributeModifier> modifiers = itemStack.getAttributeModifiers(EquipmentSlot.MAINHAND);
+        Multimap<Attribute, AttributeModifier> modifiers = itemStack.getAttributeModifiers();
         for (Attribute attribute : modifiers.keySet()) {
             if (!attribute.getDescriptionId().equals("attribute.name.generic.attack_damage")) continue;
             Iterator<AttributeModifier> iterator = modifiers.get(attribute).iterator();
             if (!iterator.hasNext()) break;
-            damage += iterator.next().getAmount();
+            damage += iterator.next().amount();
             break;
         }
         if (itemStack.hasFoil()) {
@@ -337,11 +337,11 @@ extends ClientBase {
     }
 
     public static int countFood() {
-        return ItemUtil.getAllItems().stream().filter(itemStack -> !itemStack.isEmpty() && itemStack.getItem().isEdible() && itemStack.getItem() != Items.GOLDEN_APPLE && itemStack.getItem() != Items.ENCHANTED_GOLDEN_APPLE && ItemUtil.isUsable(itemStack)).mapToInt(ItemStack::getCount).sum();
+        return ItemUtil.getAllItems().stream().filter(itemStack -> !itemStack.isEmpty() && (itemStack.get(net.minecraft.core.component.DataComponents.FOOD) != null) && itemStack.getItem() != Items.GOLDEN_APPLE && itemStack.getItem() != Items.ENCHANTED_GOLDEN_APPLE && ItemUtil.isUsable(itemStack)).mapToInt(ItemStack::getCount).sum();
     }
 
     public static ItemStack getBestFoodStack() {
-        return ItemUtil.getAllItems().stream().filter(itemStack -> !itemStack.isEmpty() && itemStack.getItem().isEdible() && itemStack.getItem() != Items.GOLDEN_APPLE && itemStack.getItem() != Items.ENCHANTED_GOLDEN_APPLE && ItemUtil.isUsable(itemStack)).min(Comparator.comparingInt(ItemStack::getCount)).orElse(null);
+        return ItemUtil.getAllItems().stream().filter(itemStack -> !itemStack.isEmpty() && (itemStack.get(net.minecraft.core.component.DataComponents.FOOD) != null) && itemStack.getItem() != Items.GOLDEN_APPLE && itemStack.getItem() != Items.ENCHANTED_GOLDEN_APPLE && ItemUtil.isUsable(itemStack)).min(Comparator.comparingInt(ItemStack::getCount)).orElse(null);
     }
 
     public static boolean isLegitAxe(ItemStack itemStack) {
@@ -363,7 +363,8 @@ extends ClientBase {
         if (displayName.contains("一刀")) {
             return true;
         }
-        if (itemStack.getTag() != null && itemStack.getTag().toString().contains("一刀")) {
+        net.minecraft.nbt.CompoundTag zenTag = itemStack.getOrDefault(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.EMPTY).copyTag();
+        if (!zenTag.isEmpty() && zenTag.toString().contains("一刀")) {
             return true;
         }
         if (itemStack.getItem() == Items.GOLDEN_AXE) {

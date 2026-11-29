@@ -1004,8 +1004,8 @@ public class AutoWebPlace extends Module {
             this.debugLog("Execute fail: item slot missing type=" + this.activePlacementType);
             return false;
         }
-        int previousSlot = mc.player.getInventory().selected;
-        mc.player.getInventory().selected = slot;
+        int previousSlot = mc.player.getInventory().getSelectedSlot();
+        mc.player.getInventory().setSelectedSlot(slot);
         PlayerUtil.sendCarriedItem();
         if (this.activePlacementType == PlacementType.LAVA) {
             Rotation rotation = RotationUtil.exactRotation(mc.player.getEyePosition(), this.currentPlacement.aim);
@@ -1019,7 +1019,7 @@ public class AutoWebPlace extends Module {
             mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, hit);
             mc.player.swing(InteractionHand.MAIN_HAND);
         }
-        mc.player.getInventory().selected = previousSlot;
+        mc.player.getInventory().setSelectedSlot(previousSlot);
         PlayerUtil.sendCarriedItem();
         return true;
     }
@@ -1029,7 +1029,7 @@ public class AutoWebPlace extends Module {
         float pitch = mc.player.getXRot();
         mc.player.setYRot(rotation.getYaw());
         mc.player.setXRot(rotation.getPitch());
-        PacketUtil.sendQueued(new ServerboundMovePlayerPacket.Rot(rotation.getYaw(), rotation.getPitch(), mc.player.onGround()));
+        PacketUtil.sendQueued(new ServerboundMovePlayerPacket.Rot(rotation.getYaw(), rotation.getPitch(), mc.player.onGround(), mc.player.horizontalCollision));
         InteractionResult result = mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND);
         this.debugLog("Bucket use result=" + result + " yaw=" + rotation.getYaw() + " pitch=" + rotation.getPitch());
         if (result.consumesAction()) {
@@ -1058,7 +1058,7 @@ public class AutoWebPlace extends Module {
             this.reset();
             return;
         }
-        mc.player.getInventory().selected = swordSlot;
+        mc.player.getInventory().setSelectedSlot(swordSlot);
         PlayerUtil.sendCarriedItem();
         targetRotation = RotationUtil.exactRotation(mc.player.getEyePosition(), Vec3.atCenterOf(this.groundWebFootPos));
         if (!this.groundWebBreakStarted) {
@@ -1145,11 +1145,11 @@ public class AutoWebPlace extends Module {
                     + " bucketSlot=" + emptyBucketSlot
                     + " source=" + this.formatBlockPos(actualSource)
                     + " reason=" + this.getRetrieveReason(targetHasWaterBucket, flowingLava, timedOut));
-            int previousSlot = mc.player.getInventory().selected;
-            mc.player.getInventory().selected = emptyBucketSlot;
+            int previousSlot = mc.player.getInventory().getSelectedSlot();
+            mc.player.getInventory().setSelectedSlot(emptyBucketSlot);
             PlayerUtil.sendCarriedItem();
             this.useBucket(targetRotation);
-            mc.player.getInventory().selected = previousSlot;
+            mc.player.getInventory().setSelectedSlot(previousSlot);
             PlayerUtil.sendCarriedItem();
             if (++this.retrieveAttempts >= 8) {
                 this.debugLog("Lava retrieve abort: max attempts source=" + this.formatBlockPos(actualSource));

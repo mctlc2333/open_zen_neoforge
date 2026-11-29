@@ -65,7 +65,7 @@ extends HelperBase {
         this.currentPlacement = BlockLava.State.NONE;
         this.targetRotation = null;
         if (this.savedSlot != -1 && mc.player != null) {
-            mc.player.getInventory().selected = this.savedSlot;
+            mc.player.getInventory().setSelectedSlot(this.savedSlot);
         }
         this.savedSlot = -1;
         this.blockSlot = -1;
@@ -157,9 +157,9 @@ extends HelperBase {
             return;
         }
         if (this.savedSlot == -1) {
-            this.savedSlot = mc.player.getInventory().selected;
+            this.savedSlot = mc.player.getInventory().getSelectedSlot();
         }
-        mc.player.getInventory().selected = this.blockSlot;
+        mc.player.getInventory().setSelectedSlot(this.blockSlot);
         BlockHitResult blockHitResult = new BlockHitResult(this.currentState.hitVec(), this.currentState.direction(), this.currentState.blockPos(), false);
         mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, blockHitResult);
         mc.player.swing(InteractionHand.MAIN_HAND);
@@ -219,7 +219,7 @@ extends HelperBase {
         for (int slot = 0; slot < 9; ++slot) {
             Block block;
             ItemStack itemStack = mc.player.getInventory().getItem(slot);
-            if (!(itemStack.getItem() instanceof BlockItem) || !(block = ((BlockItem)itemStack.getItem()).getBlock()).defaultBlockState().isSolid() || block.getSoundType(block.defaultBlockState()).equals(SoundEvents.WOOD_PLACE)) continue;
+            if (!(itemStack.getItem() instanceof BlockItem) || !(block = ((BlockItem)itemStack.getItem()).getBlock()).defaultBlockState().isSolid() || block.defaultBlockState().getSoundType().equals(SoundEvents.WOOD_PLACE)) continue;
             return slot;
         }
         return -1;

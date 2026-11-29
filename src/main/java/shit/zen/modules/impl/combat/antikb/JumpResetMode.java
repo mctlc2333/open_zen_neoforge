@@ -34,8 +34,8 @@ public class JumpResetMode extends AntiKBMode {
 
     private ClientboundSetEntityMotionPacket knockbackPacket;
     private int rotationHeldTicks = 0;
-    private final LinkedBlockingDeque<Packet<ClientGamePacketListener>> packetQueue = new LinkedBlockingDeque<>();
-    private Packet<ClientGamePacketListener> pendingPacket;
+    private final LinkedBlockingDeque<Packet<?>> packetQueue = new LinkedBlockingDeque<>();
+    private Packet<?> pendingPacket;
     private boolean isSuspending = false;
     private int delayTicks = 0;
     private Phase currentPhase = Phase.IDLE;
@@ -98,7 +98,7 @@ public class JumpResetMode extends AntiKBMode {
         if (!this.packetQueue.isEmpty() && dropPending && this.packetQueue.getFirst() == this.pendingPacket) {
             this.packetQueue.pollFirst();
         }
-        Packet<ClientGamePacketListener> packet;
+        Packet<?> packet;
         while ((packet = this.packetQueue.poll()) != null) {
             try {
                 packet.handle(connection);
@@ -155,7 +155,7 @@ public class JumpResetMode extends AntiKBMode {
             this.resetState();
             return;
         }
-        Packet<ClientGamePacketListener> packet = event.getPacket();
+        Packet<?> packet = event.getPacket();
         if (this.isSuspending
                 && !(packet instanceof ClientboundSystemChatPacket)
                 && !(packet instanceof ClientboundSetTimePacket)) {
@@ -169,8 +169,8 @@ public class JumpResetMode extends AntiKBMode {
         boolean wantRotate = AntiKB.INSTANCE.rotate.getValue() || AntiKB.INSTANCE.followDirection.getValue();
         Rotation kbRotation = null;
         if (wantRotate) {
-            float xMotion = (float) (this.knockbackPacket.getXa() / 8000.0);
-            float zMotion = (float) (this.knockbackPacket.getZa() / 8000.0);
+            float xMotion = (float) ((int)(this.knockbackPacket.getMovement().x * 8000.0) / 8000.0);
+            float zMotion = (float) ((int)(this.knockbackPacket.getMovement().z * 8000.0) / 8000.0);
             float yaw = (float) Math.toDegrees(Math.atan2(xMotion, -zMotion));
             kbRotation = new Rotation(yaw, player.getXRot());
         }

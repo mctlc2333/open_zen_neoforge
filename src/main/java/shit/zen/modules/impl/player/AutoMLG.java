@@ -118,7 +118,7 @@ extends Module {
             --this.extraCooldown;
         }
         if (this.slotToRestore != null) {
-            mc.player.getInventory().selected = this.slotToRestore;
+            mc.player.getInventory().setSelectedSlot(this.slotToRestore);
             this.slotToRestore = null;
         }
         if (mc.player.onGround() || this.accumulatedFall <= 0.0f) {
@@ -264,8 +264,8 @@ extends Module {
     }
 
     private void selectSlot(int slot) {
-        this.slotToRestore = mc.player.getInventory().selected;
-        mc.player.getInventory().selected = slot;
+        this.slotToRestore = mc.player.getInventory().getSelectedSlot();
+        mc.player.getInventory().setSelectedSlot(slot);
     }
 
     private void placeWaterBucket(int slot, boolean markPlaced) {

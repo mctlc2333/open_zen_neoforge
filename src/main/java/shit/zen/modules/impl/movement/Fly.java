@@ -83,7 +83,7 @@ public class Fly extends Module {
     @EventTarget
     public void onReceivePacket(ReceivePacketEvent event) {
         if (!this.isEnabled() || mc.player == null) return;
-        Packet<ClientGamePacketListener> packet = event.getPacket();
+        Packet<?> packet = event.getPacket();
         if (!this.initialized) return;
         if (packet instanceof ClientboundSetEntityMotionPacket motion
                 && motion.getId() == mc.player.getId()) {

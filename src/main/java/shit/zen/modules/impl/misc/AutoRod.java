@@ -66,7 +66,7 @@ extends Module {
         if (slot == -1) {
             return;
         }
-        this.previousSlot = mc.player.getInventory().selected;
+        this.previousSlot = mc.player.getInventory().getSelectedSlot();
         boolean isFishingRod = mc.player.getInventory().getItem(slot).getItem() == Items.FISHING_ROD;
         this.slotSwitched = true;
         this.selectHotbarSlot(slot);
@@ -139,7 +139,7 @@ extends Module {
     }
 
     private void selectHotbarSlot(int slot) {
-        mc.player.getInventory().selected = slot;
+        mc.player.getInventory().setSelectedSlot(slot);
         PlayerUtil.sendCarriedItem();
     }
 
@@ -161,7 +161,7 @@ extends Module {
 
     private void restoreSlot() {
         if (mc.player != null && this.previousSlot != -1) {
-            mc.player.getInventory().selected = this.previousSlot;
+            mc.player.getInventory().setSelectedSlot(this.previousSlot);
             PlayerUtil.sendCarriedItem();
             this.previousSlot = -1;
         }
