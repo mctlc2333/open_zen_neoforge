@@ -42,6 +42,8 @@ jobs:
 
       # Fast signal: only compiles main sources, no resources/data/obfuscation.
       - name: Compile main sources
+        env:
+          ZEN_CI_DIAG: '1'
         run: ./gradlew compileJava --stacktrace
 
       # Full pipeline: processResources (neoforge.mods.toml / pack.mcmeta expansion), jar, obfuscateClasses.

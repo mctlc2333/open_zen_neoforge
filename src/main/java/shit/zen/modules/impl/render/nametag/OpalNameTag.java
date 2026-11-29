@@ -262,7 +262,7 @@ public class OpalNameTag extends NameTagStyle {
             }
         });
         for (ItemRenderData data : deferredItems) {
-            PoseStack stack = event.guiGraphics().pose();
+            Object stack = event.guiGraphics().pose();
             shit.zen.render.gl.ZenRender.push(stack);
             shit.zen.render.gl.ZenRender.translate(stack, (float)(data.position.x), (float)(data.position.y));
             shit.zen.render.gl.ZenRender.scale(stack, (float)(scale), (float)(scale));

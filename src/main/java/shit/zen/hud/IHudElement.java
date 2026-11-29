@@ -1,6 +1,5 @@
 package shit.zen.hud;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.gui.GuiGraphics;
 import shit.zen.render.DrawContext;
 
@@ -20,7 +19,7 @@ public interface IHudElement {
         return false;
     }
 
-    void renderGui(GuiGraphics graphics, PoseStack stack, float x, float y, float w, float h, float partial);
+    void renderGui(GuiGraphics graphics, Object stack, float x, float y, float w, float h, float partial);
 
     default boolean isVisible() {
         return true;

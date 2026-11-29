@@ -293,12 +293,22 @@ public final class ZenRender {
         }
     }
 
+    /** Convenience overload for 2D call sites that do not pass a Z offset. */
+    public static void translate(Object pose, float x, float y) {
+        translate(pose, x, y, 0.0f);
+    }
+
     public static void translate(Object pose, float x, float y, float z) {
         if (pose instanceof org.joml.Matrix3x2fStack affine) {
             affine.translate(x, y);
         } else if (pose instanceof com.mojang.blaze3d.vertex.PoseStack stack) {
             stack.translate(x, y, z);
         }
+    }
+
+    /** Convenience overload for 2D call sites that scale uniformly in X/Y. */
+    public static void scale(Object pose, float x, float y) {
+        scale(pose, x, y, 1.0f);
     }
 
     public static void scale(Object pose, float x, float y, float z) {

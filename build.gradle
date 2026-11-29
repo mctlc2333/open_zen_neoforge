@@ -287,6 +287,15 @@ publishing {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
+    // Lombok is an annotation processor here: drop any '-proc:none' a plugin may have injected,
+    // otherwise every @Getter/@Setter silently disappears and the whole tree fails to compile.
+    options.compilerArgs.removeAll { arg -> arg.toString() == '-proc:none' }
+    doFirst {
+        if (System.getenv('ZEN_CI_DIAG') != null) {
+            logger.lifecycle("[zen] javac args      = ${options.compilerArgs}")
+            logger.lifecycle("[zen] processor path = ${options.annotationProcessorPath?.files}")
+        }
+    }
 }
 
 // ===== Native build (DLL injection path) =====

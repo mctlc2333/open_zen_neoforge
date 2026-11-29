@@ -16,7 +16,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import org.antlr.v4.runtime.misc.OrderedHashSet;
+import java.util.LinkedHashSet;
 import shit.zen.ClientBase;
 import shit.zen.utils.math.MathUtil;
 import shit.zen.utils.rotation.Rotation;
@@ -271,7 +271,7 @@ extends ClientBase {
         double maxY = aABB.maxY;
         double maxZ = aABB.maxZ;
         double step = 0.1;
-        OrderedHashSet<Vec3> samplePoints = new OrderedHashSet<>();
+        LinkedHashSet<Vec3> samplePoints = new LinkedHashSet<>();
         samplePoints.add(new Vec3(minX + maxX / 2.0, minY + maxY / 2.0, minZ + maxZ / 2.0));
         samplePoints.add(RotationUtil.closestPoint(eyePos, aABB));
         for (sampleAxis1 = minX; sampleAxis1 <= maxX; sampleAxis1 += step) {

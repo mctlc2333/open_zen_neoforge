@@ -132,7 +132,7 @@ extends TargetStyle {
         float nameY = y + 3.0f + 2.0f;
         float nameAscent = GlHelper.getFontAscent(this.nameFont);
         float belowNameY = nameY + nameAscent + 4.0f;
-        PoseStack poseStack = render2DEvent.guiGraphics().pose();
+        Object poseStack = render2DEvent.guiGraphics().pose();
         shit.zen.render.gl.ZenRender.push(poseStack);
         RenderUtil.drawBlurredRect(poseStack, x, y, 120.0f, 38.0f, 5.0f, 15.0f, 0.95f * fade, 0);
         shit.zen.render.gl.ZenRender.pop(poseStack);
@@ -187,7 +187,7 @@ extends TargetStyle {
         RenderSystem.defaultBlendFunc();
         for (ItemStack itemStack : this.equipmentSlots) {
             if (itemStack != null && !itemStack.isEmpty()) {
-                PoseStack itemPose = render2DEvent.guiGraphics().pose();
+                Object itemPose = render2DEvent.guiGraphics().pose();
                 shit.zen.render.gl.ZenRender.push(itemPose);
                 shit.zen.render.gl.ZenRender.translate(itemPose, (float)(itemX), (float)(belowNameY));
                 shit.zen.render.gl.ZenRender.scale(itemPose, (float)(itemScale), (float)(itemScale));
