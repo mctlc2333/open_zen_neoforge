@@ -237,15 +237,25 @@ git push -u origin main
 
 推上去即触发；之后每次 push / PR 都会跑，也可以在 Actions 页点 "Run workflow" 手动触发。
 
-**首次运行的预期**
+**迭代历史与结果**
 
-这棵树没编译过，第一次几乎必然会红，报的都是真实的编译错误（`mcapi.tsv` 只能证明符号存在，证明不了重载、泛型、参数类型都对得上）。看日志的顺序：
+这棵树第一次跑时必然是红的，报的都是真实编译错误（`mcapi.tsv` 只能证明符号存在，证明不了重载、泛型、参数类型都对得上）。实际走了 6 轮：
 
-1. 打开那次 run → `Compile main sources` 这一步 → 搜 `error:`；
-2. Gradle 会一次性列出所有错误（默认上限 100 条），从第一个文件改起，避免连带错误干扰；
-3. 修完再 push，`setup-gradle` 的缓存会让后续 run 快很多。
+| 轮次 | run | 提交 | 错误数 | 主要症结 |
+|---|---|---|---|---|
+| 1 | 46250976305 | `8b0172d` | 100（javac 默认上限） | Lombok 全灭：`-proc:none` 把注解处理器关掉了 |
+| 2 | 46251771850 | `2da8c90` | 100（仍被上限截断） | Lombok 恢复，开始暴露真实 API 差异 |
+| 3 | 46254335145 | `713e192` | 167 | `Inventory.selected`、`InputConstants.isKeyDown` 参数、motion packet、`Direction`、`RenderPipeline.Builder` |
+| 4 | 46255219228 | `181b196` | 34 | 上一轮批量改道后残留：`Direction` 用的是字段不是方法、`ItemAttributeModifiers` |
+| 5 | 46255552526 | `fd39562` | 3 | `NoSlow` 的按键状态还传着 `long handle` |
+| 6 | 46255727936 | `6cbd31a` | 0 | **通过**：`compileJava` + `build` 全绿，产物 `hey-1.0.jar`（13.6MB，432 个 class，`mapping.srg` 20MB 已打入） |
 
-每次失败后把 `error:` 那几行贴给我，我按 1.21.11 的实际签名改。
+两个让 CI 可用的关键改动（已在 `build.gradle`）：
+
+- `options.compilerArgs.removeAll { it == '-proc:none' }` —— 某些工具链/插件会注入这个参数，注解处理器一关，Lombok 的 getter/setter 就全部消失，表现成"几百个 cannot find symbol"的假象。这是第一轮 100 个错误的真正根因。
+- `options.compilerArgs.addAll(['-Xmaxerrs','2000'])` —— javac 默认只报 100 条，一轮只能看到冰山一角；放开上限后一轮能看到全部 167 条，修起来是"按主题批量改"，而不是一次改一个文件。
+
+后面的循环已经固化下来（`E:\MC-Ports\tools\ci-fetch.ps1` 就是这套的自动化版本）：改 → push → 等 8~10 分钟 → 抓 `Compile main sources` 步骤的日志 → 按文件聚合 error → 按 API 主题批量改。日志走 `GET /repos/{repo}/actions/jobs/{job_id}/logs`（纯文本，不是 zip），每行前缀是 ISO 时间戳，剥掉后再匹配 `*.java:NNN: error:`。同一错误在日志里会出现三次（`compileJava` 与 `build` 里各跑一遍，加上 summary 回显），统计前先去重。
 
 **只想在本地试一次（可选，与你"不要编译"的约束冲突）**
 
