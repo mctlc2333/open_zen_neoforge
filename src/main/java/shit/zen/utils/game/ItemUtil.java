@@ -308,13 +308,10 @@ extends ClientBase {
 
     public static double getAttackDamage(ItemStack itemStack) {
         double damage = 0.0;
-        Multimap<Attribute, AttributeModifier> modifiers = itemStack.getAttributeModifiers();
-        for (Attribute attribute : modifiers.keySet()) {
-            if (!attribute.getDescriptionId().equals("attribute.name.generic.attack_damage")) continue;
-            Iterator<AttributeModifier> iterator = modifiers.get(attribute).iterator();
-            if (!iterator.hasNext()) break;
-            damage += iterator.next().amount();
-            break;
+        for (net.minecraft.world.item.component.ItemAttributeModifiers.Entry entry : itemStack.getAttributeModifiers().modifiers()) {
+            if (entry.attribute().value().getDescriptionId().equals("attribute.name.generic.attack_damage")) {
+                damage += entry.modifier().amount();
+            }
         }
         if (itemStack.hasFoil()) {
             damage += shit.zen.utils.game.ItemCompat.enchantLevel(itemStack, Enchantments.FIRE_ASPECT);

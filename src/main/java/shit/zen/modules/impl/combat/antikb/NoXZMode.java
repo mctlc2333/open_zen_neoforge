@@ -394,7 +394,7 @@ extends AntiKBMode {
         }
         if (this.shouldJump) {
             this.shouldJump = false;
-            if (mc.player.onGround() && mc.player.isSprinting() && !mc.player.hasEffect(MobEffects.JUMP) && !this.shouldIgnore()) {
+            if (mc.player.onGround() && mc.player.isSprinting() && !mc.player.hasEffect(MobEffects.JUMP_BOOST) && !this.shouldIgnore()) {
                 strafeEvent.setSprinting(true);
             }
         }

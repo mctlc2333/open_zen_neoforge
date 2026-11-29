@@ -496,7 +496,7 @@ public class NoSlow extends Module {
         while (!this.inboundQueue.isEmpty()) {
             Packet<?> packet = this.inboundQueue.poll();
             try {
-                packet.handle(mc.getConnection());
+                ((Packet) packet).handle(mc.getConnection());
             } catch (Exception e) {
                 this.inboundQueue.clear();
                 logger.error("Failed to flush packet", e);

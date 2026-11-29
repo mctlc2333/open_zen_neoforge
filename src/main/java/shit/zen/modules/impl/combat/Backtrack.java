@@ -169,8 +169,8 @@ public class Backtrack extends Module {
                 this.checkBacktrackRange(tracker);
             }
         } else if (packet instanceof ClientboundTeleportEntityPacket tp) {
-            if (tp.getId() == tracker.player.getId()) {
-                Vec3 pos = new Vec3(tp.getX(), tp.getY(), tp.getZ());
+            if (tp.id() == tracker.player.getId()) {
+                Vec3 pos = tp.change().position();
                 tracker.updatePos(pos);
                 tracker.currentPos = pos;
                 this.checkBacktrackRange(tracker);

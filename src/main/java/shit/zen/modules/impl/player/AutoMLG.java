@@ -99,7 +99,7 @@ extends Module {
         if (mc.player.isFallFlying()) {
             return;
         }
-        if (mc.player.onGround() || mc.player.getAbilities().flying || mc.player.isInWaterRainOrBubble() || mc.player.isInLava()) {
+        if (mc.player.onGround() || mc.player.getAbilities().flying || mc.player.isInWater() || mc.player.isInLava()) {
             this.accumulatedFall = 0.0f;
         } else {
             deltaY = mc.player.getY() - this.lastY;

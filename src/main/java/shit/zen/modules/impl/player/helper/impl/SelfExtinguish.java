@@ -116,7 +116,7 @@ extends HelperBase {
         PlayerUtil.sendCarriedItem();
         PacketUtil.sendPredictive(seq -> PacketUtil.useItemPacket(interactionHand, seq));
         ItemStack heldStack = player.getItemInHand(interactionHand);
-        if (player.getCooldowns().isOnCooldown(heldStack.getItem())) {
+        if (player.getCooldowns().isOnCooldown(heldStack)) {
             return InteractionResult.PASS;
         }
         InteractionResult hookResult = CommonHooks.onItemRightClick(player, interactionHand);

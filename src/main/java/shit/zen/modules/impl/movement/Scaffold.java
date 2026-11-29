@@ -117,8 +117,8 @@ public class Scaffold extends Module {
         if (mc != null && mc.player != null) {
             this.packetBatches.forEach(this::processBatchedPackets);
             this.packetBatches.clear();
-            boolean jumpDown = InputConstants.isKeyDown(mc.getWindow().handle(), mc.options.keyJump.getKey().getValue());
-            boolean shiftDown = InputConstants.isKeyDown(mc.getWindow().handle(), mc.options.keyShift.getKey().getValue());
+            boolean jumpDown = InputConstants.isKeyDown(mc.getWindow(), mc.options.keyJump.getKey().getValue());
+            boolean shiftDown = InputConstants.isKeyDown(mc.getWindow(), mc.options.keyShift.getKey().getValue());
             mc.options.keyJump.setDown(jumpDown);
             mc.options.keyShift.setDown(shiftDown);
             mc.options.keyUse.setDown(false);
@@ -194,7 +194,7 @@ public class Scaffold extends Module {
             mc.player.getInventory().setSelectedSlot(placeableSlot);
         }
 
-        boolean jumpHeld = InputConstants.isKeyDown(mc.getWindow().handle(), mc.options.keyJump.getKey().getValue());
+        boolean jumpHeld = InputConstants.isKeyDown(mc.getWindow(), mc.options.keyJump.getKey().getValue());
         if (this.targetYLevel == -1
                 || this.targetYLevel > (int) Math.floor(mc.player.getY()) - 1
                 || mc.player.onGround()
@@ -371,16 +371,17 @@ public class Scaffold extends Module {
     private boolean isPlacementReachable(PlacementTarget target) {
         if (target == null || mc.player == null) return false;
         Vec3 blockCenter = new Vec3(target.position.getX() + 0.5, target.position.getY() + 0.5f, target.position.getZ() + 0.5);
+        Vec3 facingVec = target.facing.getUnitVec3();
         Vec3 hitPoint = blockCenter.add(new Vec3(
-                target.facing.normal().getX() * 0.5,
-                target.facing.normal().getY() * 0.5,
-                target.facing.normal().getZ() * 0.5));
+                facingVec.x * 0.5,
+                facingVec.y * 0.5,
+                facingVec.z * 0.5));
         Rotation currentTarget = RotationHandler.targetRotation;
         if (currentTarget == null) return false;
         Vec3 eye = mc.player.getEyePosition();
         Vec3 toBlock = hitPoint.subtract(eye);
         return toBlock.lengthSqr() <= 20.25
-                && toBlock.normalize().dot(Vec3.atLowerCornerOf(target.facing.normal().multiply(-1)).normalize()) >= 0.0;
+                && toBlock.normalize().dot(target.facing.getUnitVec3().scale(-1.0).normalize()) >= 0.0;
     }
 
     private void resetSnap() {
@@ -446,15 +447,16 @@ public class Scaffold extends Module {
         if (!(mc.level.getBlockState(pos).getBlock() instanceof AirBlock)) return false;
         Vec3 center = new Vec3(pos.getX() + 0.5, pos.getY() + 0.5f, pos.getZ() + 0.5);
         for (Direction direction : Direction.values()) {
+            Vec3 directionVec = direction.getUnitVec3();
             Vec3 offsetCenter = center.add(new Vec3(
-                    direction.normal().getX() * 0.5,
-                    direction.normal().getY() * 0.5,
-                    direction.normal().getZ() * 0.5));
-            BlockPos offset = pos.offset(direction.normal());
+                    directionVec.x * 0.5,
+                    directionVec.y * 0.5,
+                    directionVec.z * 0.5));
+            BlockPos offset = pos.offset(direction.getUnitVec3i());
             if (mc.level.getBlockState(offset).entityCanStandOnFace(mc.level, offset, mc.player, direction)) {
                 Vec3 delta = offsetCenter.subtract(from);
                 if (delta.lengthSqr() <= 20.25
-                        && delta.normalize().dot(Vec3.atLowerCornerOf(direction.normal()).normalize()) >= 0.0) {
+                        && delta.normalize().dot(direction.getUnitVec3().normalize()) >= 0.0) {
                     this.currentPlacement = new PlacementTarget(new BlockPos(offset.getX(), offset.getY(), offset.getZ()), direction.getOpposite());
                     return true;
                 }
@@ -473,7 +475,7 @@ public class Scaffold extends Module {
         if (this.currentPlacement == null || mc.player == null || mc.gameMode == null) return;
         if (!BlockUtil.isPlaceable(mc.player.getMainHandItem())) return;
         Direction facing = this.currentPlacement.facing;
-        boolean jumpHeld = InputConstants.isKeyDown(mc.getWindow().handle(), mc.options.keyJump.getKey().getValue());
+        boolean jumpHeld = InputConstants.isKeyDown(mc.getWindow(), mc.options.keyJump.getKey().getValue());
         if (facing == null) return;
         if (facing == Direction.UP && !mc.player.onGround() && MovementUtil.isMoving() && !jumpHeld && !this.mode.is("Normal")) {
             return;
