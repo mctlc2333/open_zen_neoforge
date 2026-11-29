@@ -27,7 +27,11 @@ public class FriendlyByteBufPatch extends ClientBase {
      * static {@code fromJson} call we can retarget with a single INVOKESTATIC swap. The transform is kept as a
      * no-op so the patch registers (and stays visible in debug logs) without corrupting the bytecode.
      */
-    @Transform(method = "readComponent", desc = "()Lnet/minecraft/network/chat/Component;")
+    // DISABLED (1.21.11): FriendlyByteBuf#readComponent() is gone — component I/O now goes through
+    // ComponentSerialization.CODEC / StreamCodec, so there is no call site to retarget. Re-implementing
+    // NameProtect needs a StreamCodec wrapper in the packet layer instead of a bytecode hook.
+    //
+    // @Transform(method = "readComponent", desc = "()Lnet/minecraft/network/chat/Component;")
     public static void transformMethod(MethodNode methodNode) {
         // intentionally empty: no matching call site exists on 1.21.11
     }

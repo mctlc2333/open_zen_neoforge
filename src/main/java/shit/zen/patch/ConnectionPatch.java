@@ -65,7 +65,7 @@ public class ConnectionPatch extends ClientBase {
         methodNode.instructions.insert(header);
     }
 
-    @Transform(method = "sendPacket", desc = "(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketSendListener;)V")
+    @Transform(method = "sendPacket", desc = "(Lnet/minecraft/network/protocol/Packet;Lio/netty/channel/ChannelFutureListener;Z)V")
     public static void transformSend(MethodNode methodNode) {
         InsnList header = new InsnList();
         header.add(new VarInsnNode(Opcodes.ALOAD, 1));

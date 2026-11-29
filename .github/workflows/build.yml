@@ -50,6 +50,10 @@ jobs:
       - name: Assemble
         run: ./gradlew build --stacktrace
 
+      # 注解里的 method/desc 是纯字符串，编译期查不出来；用 1.21.11 映射当符号表校对一遍。
+      - name: Verify patch targets against the 1.21.11 mapping
+        run: pwsh -NoProfile -File tools/verify-patches.ps1 -MappingSrg src/main/resources/mapping.srg -PatchDir src/main/java/shit/zen/patch
+
       - name: Collect jars
         if: always()
         uses: actions/upload-artifact@v4

@@ -296,4 +296,43 @@ cd E:\MC-Ports\OpenZen-1.21.11-NeoForge
 - `native/dist/` 18 个文件 32 MB：exe + Qt6Core/Gui/Widgets/Network/Svg + `platforms/qwindows.dll` + `styles`/`imageformats`/`tls` 插件 + `opengl32sw.dll`
 - artifact：`openzen-native`（84 MB，含 dll/exe/jar/dist 与 `OpenZenLoader-win64.zip`）
 
-**已知未验证**：DLL 里的 `mapping.srg` 仍是上游 1.20.1 的命名映射，1.21.11 的运行时类名/成员名已经全变，patch agent 大概率命中不了目标方法——这条要在真实客户端里跑一次才算数（属于 §7 剩余工作里"补丁实际命中率"的那一项）。
+**运行时命名体系**：NeoForge 1.20.2 之后的生产环境改用 Mojang 官方名（类名和成员名都是 mojmap 名，SRG 名不再出现在运行期），这也正是 MDG 没有 reobf 任务的原因。因此 `Bootstrap.detectSrgRuntime()` 在 NeoForge 客户端里会走 mojmap 分支，`mapping.srg` 不会被加载；它现在有两个用途：①兼容"类名已反混淆、成员仍是 SRG 名"的旧式环境；②作为 §13 里补丁校对脚本的符号表。
+## 13. 1.21.11 的映射文件与"补丁是否真能命中"
+
+**为什么旧的 `mapping.srg` 必须换**：原来那份是 Forge 1.20.1 的 `joined.srg`（104048 行），左侧是 `net/minecraft/.../m_90565_` 这类 SRG 名，右侧才是 mojmap 名。1.21.11 的包结构、类名、方法名全部变过一遍，拿它当符号表查什么都是空。
+
+**怎么重新生成**（`tools/gen-srg.ps1`）：
+
+输入用官方 ProGuard 映射 `client-1.21.11.txt`（`obf -> mojmap`，从 piston-data 取），输出方向与 Forge 的 srg 建法一致——左侧运行时名，右侧 mojmap 名，`Bootstrap` 的解析器读的正是这个方向：
+
+```
+CL: gfj net/minecraft/client/Minecraft
+FD: gfj/r net/minecraft/client/Minecraft/level
+MD: gfj/x ()V net/minecraft/client/Minecraft/tick ()V
+```
+
+关键点：方法行要写**两份描述符**。ProGuard 文件里参数类型写的是 mojmap 名（`net.minecraft.world.entity.LivingEntity`），而左侧要的是混淆名，所以生成时得先建 `named→obf` 双向表，再把每个参数/返回值翻成 obf 内部名（`Lgfj;`），否则 srg 的 desc 段是错的。生成结果：
+
+| | 1.20.1 旧文件 | 1.21.11 新文件 |
+|---|---|---|
+| CL / FD / MD | 7436 / 33135 / 63477 | 10291 / 45679 / 89557 |
+| 体积 | 20 MB | 17.5 MB |
+
+（旧文件的 MD 数明显少于 CL×成员数，因为 Forge 那份 srg 是"按方法去重后再展开"的合并格式，并不逐类列举；新文件是逐类全量导出，所以行数、类数都对得上 `client-1.21.11.txt`。）
+
+**但 srg 解决不了"注解写错"**：`@Inject(method="render", desc="(FJZ)V")` 这类字符串编译期完全不受检查，版本一变就静默失效。所以另写了 `tools/verify-patches.ps1`：把 srg 的 mojmap 侧当符号表，扫 `shit/zen/patch` 下所有 `@Patch` 类的 handler 注解，按 `Bootstrap` 相同的三级策略判定（精确 `owner/name+desc` → 全局 `name+desc` 唯一 → 未命中），并且会先抹掉注释，避免把已经 DISABLED 的块算进去。
+
+**本次跑出来的真实命中率**：55 个 handler → 51 精确命中、1 个 name-only（Sodium 的 `BlockOcclusionCache`，我们的映射里没有第三方 mod 类，属预期）、3 个失效，逐条修完：
+
+| 补丁 | 1.21.11 实际情况 | 处理 |
+|---|---|---|
+| `GameRendererPatch#render` | 签名变成 `render(DeltaTracker, boolean)`，`Gui.render` 也变成 `(GuiGraphics, DeltaTracker)` | 注解 desc 与 `@At` 内层 desc 一起改；handler 参数从 `(float, long, boolean)` 改成 `(DeltaTracker, boolean)`，partialTick 用 `deltaTracker.getGameTimeDeltaPartialTick(true)` |
+| `ConnectionPatch#sendPacket` | `(Packet, PacketSendListener)` → `(Packet, ChannelFutureListener, boolean)` | 改 desc；handler 只读 `ALOAD 1`（Packet），不受影响 |
+| `LivingEntityPatch#tickHeadTurn` | 返回类型从 `F` 变成 `void`（`tickHeadTurn(float)`） | 改 desc 为 `(F)V`；WrapInvoke 包的是内部的 `Entity.getYRot()`，返回 float 仍然合法 |
+| `FriendlyByteBufPatch#readComponent` | 方法已不存在，组件 I/O 改走 `ComponentSerialization` / StreamCodec | 停用，注释写明重做得在包层包 StreamCodec |
+| `HumanoidModelPatch#setupAnim` | `(LivingEntity, float×5)` → `(HumanoidRenderState)`，且 render state 里没有 entity 引用 | 停用，注释写明要改成读 `state.xRot` + 在填充 render state 的渲染器里做玩家判定 |
+| `LivingEntityPatch#hurt` | 依旧 `hurtServer(ServerLevel, ...)`，客户端没有 `hurt` | 保持停用（原有注释） |
+
+**结论边界**：这只能证明"注解指向的方法在 1.21.11 里存在、描述符对得上"，不能证明注入点语义正确（比如 `tickHeadTurn` 里到底有没有 `getYRot` 调用、`@At` 的 invoke 目标是否还在那个方法体里）。后者要在真实客户端跑一遍看日志里的 `Patch handler ... will not run` 才算数。
+
+**CI 已加一步**：`pwsh -NoProfile -File tools/verify-patches.ps1 ...`，Minecraft 侧出现 MISS/AMBIGUOUS 就让 job 失败，避免以后改签名时又静默失效。

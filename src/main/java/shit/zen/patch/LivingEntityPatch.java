@@ -55,7 +55,7 @@ public class LivingEntityPatch {
         return activeEffects.containsKey(effect);
     }
 
-    @WrapInvoke(method = "tickHeadTurn", desc = "(F)F", target = "net/minecraft/world/entity/Entity/getYRot", targetDesc = "()F")
+    @WrapInvoke(method = "tickHeadTurn", desc = "(F)V", target = "net/minecraft/world/entity/Entity/getYRot", targetDesc = "()F")
     public static float onTickHeadTurn(LivingEntity entity, float partial, Invocation<LivingEntity, Float> original) throws Exception {
         float currentYaw = original.call();
         RotationAnimationEvent event = new RotationAnimationEvent(currentYaw, 0, 0, 0);

@@ -34,10 +34,11 @@ public class GameRendererPatch {
 
     @Inject(
             method = "render",
-            desc = "(FJZ)V",
-            at = @At(value = At.Type.AFTER_INVOKE, method = "net/minecraft/client/gui/Gui/render", desc = "(Lnet/minecraft/client/gui/GuiGraphics;F)V")
+            desc = "(Lnet/minecraft/client/DeltaTracker;Z)V",
+            at = @At(value = At.Type.AFTER_INVOKE, method = "net/minecraft/client/gui/Gui/render", desc = "(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/DeltaTracker;)V")
     )
-    public static void onRender(GameRenderer gameRenderer, float partialTick, long nanoTime, boolean renderLevel, CallbackInfo callbackInfo) {
+    public static void onRender(GameRenderer gameRenderer, net.minecraft.client.DeltaTracker deltaTracker, boolean renderLevel, CallbackInfo callbackInfo) {
+        float partialTick = deltaTracker.getGameTimeDeltaPartialTick(true);
         ZenHooks.asmHooksActive = true;
         GuiGraphics graphics = new GuiGraphics(gameRenderer.getMinecraft(),
                 new net.minecraft.client.gui.render.state.GuiRenderState(),

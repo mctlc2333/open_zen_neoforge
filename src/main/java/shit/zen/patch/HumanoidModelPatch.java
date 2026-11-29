@@ -24,7 +24,12 @@ public class HumanoidModelPatch {
         return new CameraPitchEvent(pitch);
     }
 
-    @Transform(method = "setupAnim", desc = "(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V")
+    // DISABLED (1.21.11): setupAnim(LivingEntity, float, float, float, float, float) was replaced by
+    // setupAnim(HumanoidRenderState). The render state carries no entity reference, so the old "swap local
+    // slot 6 with the event pitch" trick has no equivalent; the pitch has to be read from the state
+    // (state.xRot) and the player-identity check moved to the renderer that fills the state.
+    //
+    // @Transform(method = "setupAnim", desc = "(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V")
     public static void transformSetupAnim(MethodNode methodNode) {
         InsnList prelude = new InsnList();
         int newLocalIndex = 7;
