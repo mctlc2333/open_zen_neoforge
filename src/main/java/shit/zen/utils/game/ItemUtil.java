@@ -47,8 +47,8 @@ extends ClientBase {
         if (itemStack == null || mc.player == null) {
             return -1;
         }
-        for (int i = 0; i < mc.player.getInventory().items.size(); ++i) {
-            if (mc.player.getInventory().items.get(i) != itemStack) continue;
+        for (int i = 0; i < mc.player.getInventory().getNonEquipmentItems().size(); ++i) {
+            if (mc.player.getInventory().getNonEquipmentItems().get(i) != itemStack) continue;
             return i;
         }
         return -1;
@@ -58,8 +58,8 @@ extends ClientBase {
         if (mc.player == null) {
             return -1;
         }
-        for (int i = 0; i < mc.player.getInventory().items.size(); ++i) {
-            ItemStack itemStack = mc.player.getInventory().items.get(i);
+        for (int i = 0; i < mc.player.getInventory().getNonEquipmentItems().size(); ++i) {
+            ItemStack itemStack = mc.player.getInventory().getNonEquipmentItems().get(i);
             if (itemStack.getItem() != item) continue;
             return i;
         }
@@ -93,11 +93,11 @@ extends ClientBase {
     }
 
     public static int getPunchLevel(ItemStack itemStack) {
-        return EnchantmentHelper.getItemEnchantmentLevel(Enchantments.PUNCH_ARROWS, itemStack);
+        return shit.zen.utils.game.ItemCompat.enchantLevel(itemStack, Enchantments.PUNCH);
     }
 
     public static int getPowerLevel(ItemStack itemStack) {
-        return EnchantmentHelper.getItemEnchantmentLevel(Enchantments.POWER_ARROWS, itemStack);
+        return shit.zen.utils.game.ItemCompat.enchantLevel(itemStack, Enchantments.POWER);
     }
 
     public static List<ItemStack> getAllItems() {
@@ -105,8 +105,8 @@ extends ClientBase {
         if (mc.player == null) {
             return items;
         }
-        items.addAll(mc.player.getInventory().items);
-        items.addAll(mc.player.getInventory().armor);
+        items.addAll(mc.player.getInventory().getNonEquipmentItems());
+        items.addAll(shit.zen.utils.game.ItemCompat.armorSlots(mc.player));
         return items;
     }
 
@@ -120,16 +120,16 @@ extends ClientBase {
 
     public static float getEquippedArmorScore(EquipmentSlot equipmentSlot) {
         if (equipmentSlot == EquipmentSlot.HEAD) {
-            return ItemUtil.getArmorScore(mc.player.getInventory().armor.get(3));
+            return ItemUtil.getArmorScore(shit.zen.utils.game.ItemCompat.armorSlots(mc.player).get(3));
         }
         if (equipmentSlot == EquipmentSlot.CHEST) {
-            return ItemUtil.getArmorScore(mc.player.getInventory().armor.get(2));
+            return ItemUtil.getArmorScore(shit.zen.utils.game.ItemCompat.armorSlots(mc.player).get(2));
         }
         if (equipmentSlot == EquipmentSlot.LEGS) {
-            return ItemUtil.getArmorScore(mc.player.getInventory().armor.get(1));
+            return ItemUtil.getArmorScore(shit.zen.utils.game.ItemCompat.armorSlots(mc.player).get(1));
         }
         if (equipmentSlot == EquipmentSlot.FEET) {
-            return ItemUtil.getArmorScore(mc.player.getInventory().armor.get(0));
+            return ItemUtil.getArmorScore(shit.zen.utils.game.ItemCompat.armorSlots(mc.player).get(0));
         }
         return 0.0f;
     }
@@ -155,10 +155,10 @@ extends ClientBase {
         }
         if (itemStack.getItem() instanceof BowItem) {
             float score = 10.0f;
-            score += (float)EnchantmentHelper.getItemEnchantmentLevel(Enchantments.PUNCH_ARROWS, itemStack);
-            score += (float)EnchantmentHelper.getItemEnchantmentLevel(Enchantments.INFINITY_ARROWS, itemStack);
-            score += (float)EnchantmentHelper.getItemEnchantmentLevel(Enchantments.FLAMING_ARROWS, itemStack);
-            return (score += (float)EnchantmentHelper.getItemEnchantmentLevel(Enchantments.POWER_ARROWS, itemStack) / 10.0f) + (float)itemStack.getDamageValue() / (float)itemStack.getMaxDamage();
+            score += (float)shit.zen.utils.game.ItemCompat.enchantLevel(itemStack, Enchantments.PUNCH);
+            score += (float)shit.zen.utils.game.ItemCompat.enchantLevel(itemStack, Enchantments.INFINITY);
+            score += (float)shit.zen.utils.game.ItemCompat.enchantLevel(itemStack, Enchantments.FLAME);
+            return (score += (float)shit.zen.utils.game.ItemCompat.enchantLevel(itemStack, Enchantments.POWER) / 10.0f) + (float)itemStack.getDamageValue() / (float)itemStack.getMaxDamage();
         }
         return 0.0f;
     }
@@ -172,10 +172,10 @@ extends ClientBase {
         }
         if (itemStack.getItem() instanceof BowItem) {
             float score = 10.0f;
-            score += (float)EnchantmentHelper.getItemEnchantmentLevel(Enchantments.PUNCH_ARROWS, itemStack) / 10.0f;
-            score += (float)EnchantmentHelper.getItemEnchantmentLevel(Enchantments.INFINITY_ARROWS, itemStack);
-            score += (float)EnchantmentHelper.getItemEnchantmentLevel(Enchantments.FLAMING_ARROWS, itemStack);
-            return (score += (float)EnchantmentHelper.getItemEnchantmentLevel(Enchantments.POWER_ARROWS, itemStack)) + (float)itemStack.getDamageValue() / (float)itemStack.getMaxDamage();
+            score += (float)shit.zen.utils.game.ItemCompat.enchantLevel(itemStack, Enchantments.PUNCH) / 10.0f;
+            score += (float)shit.zen.utils.game.ItemCompat.enchantLevel(itemStack, Enchantments.INFINITY);
+            score += (float)shit.zen.utils.game.ItemCompat.enchantLevel(itemStack, Enchantments.FLAME);
+            return (score += (float)shit.zen.utils.game.ItemCompat.enchantLevel(itemStack, Enchantments.POWER)) + (float)itemStack.getDamageValue() / (float)itemStack.getMaxDamage();
         }
         return 0.0f;
     }
@@ -203,7 +203,7 @@ extends ClientBase {
         } else {
             return 0.0f;
         }
-        int efficiencyLevel = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.BLOCK_EFFICIENCY, itemStack);
+        int efficiencyLevel = shit.zen.utils.game.ItemCompat.enchantLevel(itemStack, Enchantments.EFFICIENCY);
         if (efficiencyLevel > 0) {
             speed += (float)efficiencyLevel * 0.0075f;
         }
@@ -235,7 +235,7 @@ extends ClientBase {
                 }
             }
         }
-        if ((sharpnessLevel = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.SHARPNESS, itemStack)) > 0) {
+        if ((sharpnessLevel = shit.zen.utils.game.ItemCompat.enchantLevel(itemStack, Enchantments.SHARPNESS)) > 0) {
             float sharpnessBonus = ItemCompat.sharpnessBonus(sharpnessLevel);
             damage += sharpnessBonus;
         }
@@ -254,7 +254,7 @@ extends ClientBase {
         if (ItemCompat.isSword(itemStack)) {
             damage += ItemCompat.swordDamage(itemStack) + 1.0f;
         }
-        if ((sharpnessLevel = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.SHARPNESS, itemStack)) > 0) {
+        if ((sharpnessLevel = shit.zen.utils.game.ItemCompat.enchantLevel(itemStack, Enchantments.SHARPNESS)) > 0) {
             float sharpnessBonus = ItemCompat.sharpnessBonus(sharpnessLevel);
             damage += sharpnessBonus;
         }
@@ -271,7 +271,7 @@ extends ClientBase {
             score += (int)Math.round(ItemCompat.armorDefense(itemStack) * 100.0f
                     + ItemCompat.armorToughness(itemStack) * 200.0f);
         }
-        return score + EnchantmentHelper.getItemEnchantmentLevel(Enchantments.ALL_DAMAGE_PROTECTION, itemStack);
+        return score + shit.zen.utils.game.ItemCompat.enchantLevel(itemStack, Enchantments.PROTECTION);
     }
 
     public static float getCrossbowScore(ItemStack itemStack) {
@@ -283,9 +283,9 @@ extends ClientBase {
             return 0.0f;
         }
         if (itemStack.getItem() instanceof CrossbowItem) {
-            score += EnchantmentHelper.getItemEnchantmentLevel(Enchantments.QUICK_CHARGE, itemStack);
-            score += EnchantmentHelper.getItemEnchantmentLevel(Enchantments.MULTISHOT, itemStack);
-            score += EnchantmentHelper.getItemEnchantmentLevel(Enchantments.PIERCING, itemStack);
+            score += shit.zen.utils.game.ItemCompat.enchantLevel(itemStack, Enchantments.QUICK_CHARGE);
+            score += shit.zen.utils.game.ItemCompat.enchantLevel(itemStack, Enchantments.MULTISHOT);
+            score += shit.zen.utils.game.ItemCompat.enchantLevel(itemStack, Enchantments.PIERCING);
         }
         return score;
     }
@@ -294,10 +294,10 @@ extends ClientBase {
         if (itemStack.isEmpty()) {
             return false;
         }
-        if (itemStack.getItem() instanceof AxeItem && itemStack.getItem() == Items.GOLDEN_AXE && EnchantmentHelper.getItemEnchantmentLevel(Enchantments.SHARPNESS, itemStack) > 100) {
+        if (itemStack.getItem() instanceof AxeItem && itemStack.getItem() == Items.GOLDEN_AXE && shit.zen.utils.game.ItemCompat.enchantLevel(itemStack, Enchantments.SHARPNESS) > 100) {
             return true;
         }
-        if (itemStack.getItem() == Items.SLIME_BALL && EnchantmentHelper.getItemEnchantmentLevel(Enchantments.KNOCKBACK, itemStack) > 1) {
+        if (itemStack.getItem() == Items.SLIME_BALL && shit.zen.utils.game.ItemCompat.enchantLevel(itemStack, Enchantments.KNOCKBACK) > 1) {
             return true;
         }
         if (itemStack.getItem() == Items.TOTEM_OF_UNDYING) {
@@ -317,8 +317,8 @@ extends ClientBase {
             break;
         }
         if (itemStack.hasFoil()) {
-            damage += EnchantmentHelper.getItemEnchantmentLevel(Enchantments.FIRE_ASPECT, itemStack);
-            damage += (double)EnchantmentHelper.getItemEnchantmentLevel(Enchantments.SHARPNESS, itemStack) * 1.25;
+            damage += shit.zen.utils.game.ItemCompat.enchantLevel(itemStack, Enchantments.FIRE_ASPECT);
+            damage += (double)shit.zen.utils.game.ItemCompat.enchantLevel(itemStack, Enchantments.SHARPNESS) * 1.25;
         }
         return damage;
     }
@@ -351,7 +351,7 @@ extends ClientBase {
         if (!(itemStack.getItem() instanceof AxeItem)) {
             return false;
         }
-        int sharpnessLevel = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.SHARPNESS, itemStack);
+        int sharpnessLevel = shit.zen.utils.game.ItemCompat.enchantLevel(itemStack, Enchantments.SHARPNESS);
         return sharpnessLevel >= 8 && sharpnessLevel < 50;
     }
 
@@ -367,7 +367,7 @@ extends ClientBase {
             return true;
         }
         if (itemStack.getItem() == Items.GOLDEN_AXE) {
-            return EnchantmentHelper.getItemEnchantmentLevel(Enchantments.SHARPNESS, itemStack) > 100;
+            return shit.zen.utils.game.ItemCompat.enchantLevel(itemStack, Enchantments.SHARPNESS) > 100;
         }
         return false;
     }
@@ -393,7 +393,7 @@ extends ClientBase {
         if (itemStack.getItem() != Items.SLIME_BALL) {
             return false;
         }
-        return EnchantmentHelper.getItemEnchantmentLevel(Enchantments.KNOCKBACK, itemStack) > 1;
+        return shit.zen.utils.game.ItemCompat.enchantLevel(itemStack, Enchantments.KNOCKBACK) > 1;
     }
 
     public static boolean isKBStick(ItemStack itemStack) {
@@ -403,7 +403,7 @@ extends ClientBase {
         if (itemStack.getItem() != Items.STICK) {
             return false;
         }
-        return EnchantmentHelper.getItemEnchantmentLevel(Enchantments.KNOCKBACK, itemStack) > 1;
+        return shit.zen.utils.game.ItemCompat.enchantLevel(itemStack, Enchantments.KNOCKBACK) > 1;
     }
 
     public static ItemStack getBestProjectile() {

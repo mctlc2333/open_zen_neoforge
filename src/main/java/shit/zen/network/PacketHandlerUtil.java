@@ -30,9 +30,6 @@ public class PacketHandlerUtil {
                 }
                 packet.handle(listener);
             } catch (Exception exception) {
-                if (listener.shouldPropagateHandlingExceptions()) {
-                    throw exception;
-                }
                 logger.error("Failed to handle packet {}, suppressing error", packet, exception);
             }
         });

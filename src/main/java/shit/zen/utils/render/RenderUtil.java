@@ -311,7 +311,7 @@ extends ClientBase {
     }
 
     public static void drawBoxVerts(BufferBuilder bufferBuilder, Matrix4f matrix4f, AABB aABB) {
-        Vec3 camera = mc.gameRenderer.getMainCamera().getPosition();
+        Vec3 camera = mc.gameRenderer.getMainCamera().position();
         float minX = (float)(aABB.minX - camera.x());
         float minY = (float)(aABB.minY - camera.y());
         float minZ = (float)(aABB.minZ - camera.z());

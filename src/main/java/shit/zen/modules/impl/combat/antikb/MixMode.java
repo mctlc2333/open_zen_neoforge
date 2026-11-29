@@ -217,10 +217,10 @@ extends AntiKBMode {
     }
 
     private void restoreMovementKeys() {
-        mc.options.keyUp.setDown(InputConstants.isKeyDown(mc.getWindow().getWindow(), mc.options.keyUp.getKey().getValue()));
-        mc.options.keyDown.setDown(InputConstants.isKeyDown(mc.getWindow().getWindow(), mc.options.keyDown.getKey().getValue()));
-        mc.options.keyLeft.setDown(InputConstants.isKeyDown(mc.getWindow().getWindow(), mc.options.keyLeft.getKey().getValue()));
-        mc.options.keyRight.setDown(InputConstants.isKeyDown(mc.getWindow().getWindow(), mc.options.keyRight.getKey().getValue()));
+        mc.options.keyUp.setDown(InputConstants.isKeyDown(mc.getWindow().handle(), mc.options.keyUp.getKey().getValue()));
+        mc.options.keyDown.setDown(InputConstants.isKeyDown(mc.getWindow().handle(), mc.options.keyDown.getKey().getValue()));
+        mc.options.keyLeft.setDown(InputConstants.isKeyDown(mc.getWindow().handle(), mc.options.keyLeft.getKey().getValue()));
+        mc.options.keyRight.setDown(InputConstants.isKeyDown(mc.getWindow().handle(), mc.options.keyRight.getKey().getValue()));
     }
 
     @Override
@@ -229,7 +229,7 @@ extends AntiKBMode {
             if (mc.player.hurtTime > 6 && !mc.options.keyJump.isDown()) {
                 mc.options.keyJump.setDown(true);
             } else if (!Scaffold.INSTANCE.isEnabled()) {
-                boolean jumpKeyDown = InputConstants.isKeyDown(mc.getWindow().getWindow(), mc.options.keyJump.getKey().getValue());
+                boolean jumpKeyDown = InputConstants.isKeyDown(mc.getWindow().handle(), mc.options.keyJump.getKey().getValue());
                 mc.options.keyJump.setDown(jumpKeyDown);
             }
         }

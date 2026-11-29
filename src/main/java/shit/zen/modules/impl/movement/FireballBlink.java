@@ -178,7 +178,7 @@ public class FireballBlink extends Module {
             }
             this.isBypassing = false;
         }
-        boolean middleDown = GLFW.glfwGetMouseButton(mc.getWindow().getWindow(), 3) == 1;
+        boolean middleDown = GLFW.glfwGetMouseButton(mc.getWindow().handle(), 3) == 1;
         if (middleDown && !this.hasFiredSinceEnable) {
             this.hasFiredSinceEnable = true;
             if (!this.isThrowingFireball && this.fireballPrepareTick == 0) {
@@ -193,7 +193,7 @@ public class FireballBlink extends Module {
         } else if (!middleDown) {
             this.hasFiredSinceEnable = false;
         }
-        boolean mouse4Down = GLFW.glfwGetMouseButton(mc.getWindow().getWindow(), 4) == 1;
+        boolean mouse4Down = GLFW.glfwGetMouseButton(mc.getWindow().handle(), 4) == 1;
         if (mouse4Down && !this.isSprinting) {
             this.isSprinting = true;
             if (this.isBlinking && this.pendingReleases < this.impulseCount) {

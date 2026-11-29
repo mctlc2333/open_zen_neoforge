@@ -140,7 +140,7 @@ public class MidPearl extends Module {
             return;
         }
         if (this.interceptSetting.getValue()) {
-            boolean pressed = GLFW.glfwGetMouseButton(mc.getWindow().getWindow(),
+            boolean pressed = GLFW.glfwGetMouseButton(mc.getWindow().handle(),
                     this.getMouseButton(this.interceptButtonSetting)) == 1;
             if (pressed) {
                 if (this.isHoldingButton) return;
@@ -238,7 +238,7 @@ public class MidPearl extends Module {
             }
             return;
         }
-        boolean pressed = GLFW.glfwGetMouseButton(mc.getWindow().getWindow(),
+        boolean pressed = GLFW.glfwGetMouseButton(mc.getWindow().handle(),
                 this.getMouseButton(this.mainButtonSetting)) == 1;
         if (pressed) {
             if (!this.pearlSlotSelected) {

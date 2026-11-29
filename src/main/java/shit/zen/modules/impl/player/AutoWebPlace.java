@@ -209,7 +209,7 @@ public class AutoWebPlace extends Module {
         }
         Color tint = this.activePlacementType == PlacementType.LAVA ? new Color(255, 100, 0) : new Color(255, 255, 255);
         PoseStack poseStack = new PoseStack();
-        Vec3 cameraPos = mc.gameRenderer.getMainCamera().getPosition();
+        Vec3 cameraPos = mc.gameRenderer.getMainCamera().position();
         shit.zen.render.gl.ZenRender.push(poseStack);
         shit.zen.render.gl.ZenRender.translate(poseStack, (float)(-cameraPos.x), (float)(-cameraPos.y));
         RenderSystem.enableBlend();
@@ -586,7 +586,7 @@ public class AutoWebPlace extends Module {
         Vec3 eye = mc.player.getEyePosition();
         double dx = entity.getX() - eye.x;
         double dz = entity.getZ() - eye.z;
-        Direction nearest = Direction.getNearest((float) dx, 0.0f, (float) dz);
+        Direction nearest = Direction.getApproximateNearest((float) dx, 0.0f, (float) dz);
         List<Direction> directions = new ArrayList<>();
         directions.add(nearest);
         for (Direction direction : Direction.Plane.HORIZONTAL) {

@@ -314,8 +314,8 @@ public class InventoryManager extends Module {
     private boolean performInventoryAction() {
         // --- auto armor: drop bad armor we're wearing ---
         if (this.autoArmorSetting.getValue()) {
-            for (int i = 0; i < mc.player.getInventory().armor.size(); i++) {
-                ItemStack equipped = mc.player.getInventory().armor.get(i);
+            for (int i = 0; i < shit.zen.utils.game.ItemCompat.armorSlots(mc.player).size(); i++) {
+                ItemStack equipped = shit.zen.utils.game.ItemCompat.armorSlots(mc.player).get(i);
                 if (ItemCompat.isArmor(equipped)
                         && !equipped.isEmpty()
                         && actionTimer.hasPassed(this.actionDelaySetting.getValue().intValue())
@@ -329,8 +329,8 @@ public class InventoryManager extends Module {
                 }
             }
             // --- auto armor: equip best armor in inventory ---
-            for (int i = 0; i < mc.player.getInventory().items.size(); i++) {
-                ItemStack candidate = mc.player.getInventory().items.get(i);
+            for (int i = 0; i < mc.player.getInventory().getNonEquipmentItems().size(); i++) {
+                ItemStack candidate = mc.player.getInventory().getNonEquipmentItems().get(i);
                 if (candidate.isEmpty() || !ItemCompat.isArmor(candidate)) continue;
                 float candidateScore = ItemUtil.getArmorScore(candidate);
                 boolean isBest = ItemUtil.getBestArmorScore(ItemCompat.armorSlot(candidate)) == candidateScore;
@@ -361,14 +361,14 @@ public class InventoryManager extends Module {
         // --- offhand preference ---
         String offhandPref = this.offhandItemSetting.getValue();
         if ("Golden Apple".equals(offhandPref)) {
-            ItemStack offhand = mc.player.getInventory().offhand.get(0);
+            ItemStack offhand = shit.zen.utils.game.ItemCompat.offhandSlots(mc.player).get(0);
             int slot = ItemUtil.getSlot(Items.GOLDEN_APPLE);
             if (slot != -1 && actionTimer.hasPassed(this.actionDelaySetting.getValue().intValue())) {
                 if (offhand.getItem() != Items.GOLDEN_APPLE) {
                     this.moveToOffhand(slot);
                     return true;
                 }
-                ItemStack invStack = mc.player.getInventory().items.get(slot);
+                ItemStack invStack = mc.player.getInventory().getNonEquipmentItems().get(slot);
                 if (offhand.getCount() + invStack.getCount() <= 64) {
                     int target = slot < 9 ? slot + 36 : slot;
                     mc.gameMode.handleInventoryMouseClick(mc.player.inventoryMenu.containerId,
@@ -380,7 +380,7 @@ public class InventoryManager extends Module {
                 }
             }
         } else if ("Projectile".equals(offhandPref)) {
-            ItemStack offhand = mc.player.getInventory().offhand.get(0);
+            ItemStack offhand = shit.zen.utils.game.ItemCompat.offhandSlots(mc.player).get(0);
             ItemStack bestProjectile = ItemUtil.getBestProjectile();
             if (bestProjectile != null) {
                 int slot = ItemUtil.getSlot(bestProjectile);
@@ -397,7 +397,7 @@ public class InventoryManager extends Module {
                 }
             }
         } else if ("Fishing Rod".equals(offhandPref)) {
-            ItemStack offhand = mc.player.getInventory().offhand.get(0);
+            ItemStack offhand = shit.zen.utils.game.ItemCompat.offhandSlots(mc.player).get(0);
             int slot = ItemUtil.getSlot(Items.FISHING_ROD);
             if (slot != -1
                     && actionTimer.hasPassed(this.actionDelaySetting.getValue().intValue())
@@ -406,7 +406,7 @@ public class InventoryManager extends Module {
                 return true;
             }
         } else if ("Block".equals(offhandPref)) {
-            ItemStack offhand = mc.player.getInventory().offhand.get(0);
+            ItemStack offhand = shit.zen.utils.game.ItemCompat.offhandSlots(mc.player).get(0);
             ItemStack bestBlock = ItemUtil.getBestBlock();
             if (bestBlock != null) {
                 int slot = ItemUtil.getSlot(bestBlock);
@@ -432,7 +432,7 @@ public class InventoryManager extends Module {
 
         if (this.blockSlotSetting.getValue().intValue() != 0) {
             int slot = this.blockSlotSetting.getValue().intValue() - 1;
-            ItemStack current = mc.player.getInventory().items.get(slot);
+            ItemStack current = mc.player.getInventory().getNonEquipmentItems().get(slot);
             ItemStack bestBlock = ItemUtil.getBestBlock();
             if (bestBlock != null
                     && (bestBlock.getCount() > current.getCount() || !BlockUtil.isPlaceable(current))
@@ -459,7 +459,7 @@ public class InventoryManager extends Module {
         if (this.swordSlotSetting.getValue().intValue() != 0) {
             ItemStack bestSword = ItemUtil.getBestSword();
             int slot = this.swordSlotSetting.getValue().intValue() - 1;
-            ItemStack current = mc.player.getInventory().items.get(slot);
+            ItemStack current = mc.player.getInventory().getNonEquipmentItems().get(slot);
             ItemStack bestSharpAxe = ItemUtil.getBestSharpAxe();
             if (ItemUtil.getAxeDamage(bestSharpAxe) > ItemUtil.getSwordDamage(bestSword)) {
                 bestSword = bestSharpAxe;
@@ -480,7 +480,7 @@ public class InventoryManager extends Module {
         if (this.pickaxeSlotSetting.getValue().intValue() != 0) {
             int slot = this.pickaxeSlotSetting.getValue().intValue() - 1;
             ItemStack bestPickaxe = ItemUtil.getBestPickaxe();
-            ItemStack current = mc.player.getInventory().items.get(slot);
+            ItemStack current = mc.player.getInventory().getNonEquipmentItems().get(slot);
             if (bestPickaxe != null
                     && ItemCompat.isPickaxe(bestPickaxe)
                     && (ItemUtil.getDigSpeed(bestPickaxe) > ItemUtil.getDigSpeed(current)
@@ -492,7 +492,7 @@ public class InventoryManager extends Module {
 
         if (this.bowSlotSetting.getValue().intValue() != 0) {
             int slot = this.bowSlotSetting.getValue().intValue() - 1;
-            ItemStack current = mc.player.getInventory().items.get(slot);
+            ItemStack current = mc.player.getInventory().getNonEquipmentItems().get(slot);
             ItemStack bestBow;
             float bestScore;
             float currentScore;
@@ -562,11 +562,11 @@ public class InventoryManager extends Module {
         }
 
         // --- last resort: drop the first useless thing we run into ---
-        List<Integer> order = IntStream.range(0, mc.player.getInventory().items.size())
+        List<Integer> order = IntStream.range(0, mc.player.getInventory().getNonEquipmentItems().size())
                 .boxed().collect(Collectors.toList());
         Collections.shuffle(order);
         for (Integer idx : order) {
-            ItemStack stack = mc.player.getInventory().items.get(idx);
+            ItemStack stack = mc.player.getInventory().getNonEquipmentItems().get(idx);
             if (!stack.isEmpty() && !this.isUsefulItem(stack)) {
                 this.throwItem(stack);
                 return true;
@@ -603,7 +603,7 @@ public class InventoryManager extends Module {
 
     private boolean swapToSlot(int targetSlot, ItemStack stack) {
         if (mc.gameMode == null || mc.player == null) return false;
-        ItemStack current = mc.player.getInventory().items.get(targetSlot);
+        ItemStack current = mc.player.getInventory().getNonEquipmentItems().get(targetSlot);
         if (!ItemUtil.isUsable(current) || stack == current
                 || !actionTimer.hasPassed(this.actionDelaySetting.getValue().intValue())) {
             return false;
@@ -620,14 +620,14 @@ public class InventoryManager extends Module {
 
     private boolean swapItemToSlot(int targetSlot, Item item) {
         if (mc.gameMode == null || mc.player == null) return false;
-        ItemStack current = mc.player.getInventory().items.get(targetSlot);
+        ItemStack current = mc.player.getInventory().getNonEquipmentItems().get(targetSlot);
         if (!ItemUtil.isUsable(current)
                 || !actionTimer.hasPassed(this.actionDelaySetting.getValue().intValue())) {
             return false;
         }
         int source = ItemUtil.getSlot(item);
         if (source == -1) return false;
-        ItemStack sourceStack = mc.player.getInventory().items.get(source);
+        ItemStack sourceStack = mc.player.getInventory().getNonEquipmentItems().get(source);
         if (current.getItem() != item
                 || (current.getItem() == item && current.getCount() < sourceStack.getCount())) {
             int from = source < 9 ? source + 36 : source;

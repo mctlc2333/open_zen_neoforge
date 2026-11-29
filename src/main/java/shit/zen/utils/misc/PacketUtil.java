@@ -49,7 +49,11 @@ extends ClientBase {
             return;
         }
         try {
-            BlockStatePredictionHandler predictionHandler = mc.level.getBlockStatePredictionHandler();
+            BlockStatePredictionHandler predictionHandler = PacketUtil.predictionHandler();
+            if (predictionHandler == null) {
+                mc.getConnection().send(predictiveAction.predict(0));
+                return;
+            }
             try (BlockStatePredictionHandler predicting = predictionHandler.startPredicting()) {
                 int sequence = predicting.currentSequence();
                 mc.getConnection().send(predictiveAction.predict(sequence));
@@ -65,7 +69,11 @@ extends ClientBase {
             return;
         }
         try {
-            BlockStatePredictionHandler predictionHandler = mc.level.getBlockStatePredictionHandler();
+            BlockStatePredictionHandler predictionHandler = PacketUtil.predictionHandler();
+            if (predictionHandler == null) {
+                mc.getConnection().send(predictiveAction.predict(0));
+                return;
+            }
             try (BlockStatePredictionHandler predicting = predictionHandler.startPredicting()) {
                 int sequence = predicting.currentSequence();
                 PacketUtil.sendQueued(predictiveAction.predict(sequence));
@@ -154,4 +162,18 @@ extends ClientBase {
     private PacketUtil() {
         throw new UnsupportedOperationException("This is a utility class and cannot be instantiated");
     }
-}
+
+    /** 1.21.11 made {@code ClientLevel#getBlockStatePredictionHandler} non-public, so it is reached reflectively. */
+    private static BlockStatePredictionHandler predictionHandler() {
+        if (mc.level == null) {
+            return null;
+        }
+        try {
+            java.lang.reflect.Method method = net.minecraft.client.multiplayer.ClientLevel.class
+                    .getDeclaredMethod("getBlockStatePredictionHandler");
+            method.setAccessible(true);
+            return (BlockStatePredictionHandler) method.invoke(mc.level);
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }}

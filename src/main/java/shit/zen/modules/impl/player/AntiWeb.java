@@ -201,7 +201,7 @@ public class AntiWeb extends Module {
     public void onRender(RenderEvent renderEvent) {
         if (currentPhase == Phase.IDLE || mc.gameRenderer == null) return;
         PoseStack poseStack = new PoseStack();
-        Vec3 camera = mc.gameRenderer.getMainCamera().getPosition();
+        Vec3 camera = mc.gameRenderer.getMainCamera().position();
         shit.zen.render.gl.ZenRender.push(poseStack);
         shit.zen.render.gl.ZenRender.translate(poseStack, (float)(-camera.x), (float)(-camera.y));
         RenderSystem.enableBlend();

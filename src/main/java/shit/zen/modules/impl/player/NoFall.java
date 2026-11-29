@@ -114,7 +114,7 @@ extends Module {
         if (this.jumpLandingBoost) {
             mc.options.keyJump.setDown(true);
         } else if (!this.isFalling || mc.player.onGround()) {
-            mc.options.keyJump.setDown(InputConstants.isKeyDown(mc.getWindow().getWindow(), mc.options.keyJump.getKey().getValue()));
+            mc.options.keyJump.setDown(InputConstants.isKeyDown(mc.getWindow().handle(), mc.options.keyJump.getKey().getValue()));
         }
     }
 

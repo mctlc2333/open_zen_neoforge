@@ -229,6 +229,11 @@ public class ZenClient extends ClientBase {
         PatchRegistry.register(BlockOcclusionCachePatch.class);
     }
 
+    /** Single accessor used all over the module tree; the field is public for legacy code. */
+    public static ZenClient getInstance() {
+        return instance;
+    }
+
     public static Minecraft getMcInstance() {
         Minecraft minecraft = null;
         try {

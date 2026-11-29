@@ -97,7 +97,7 @@ public final class ZenRender {
     private static void rebuildWorldProjection() {
         Minecraft mc = Minecraft.getInstance();
         try {
-            float fov = mc.gameRenderer.getFov(mc.gameRenderer.getMainCamera(), 1.0f, true);
+            float fov = (float) mc.options.fov().get().intValue();
             mc.gameRenderer.getProjectionMatrix(fov).get(WORLD_PROJECTION);
         } catch (Throwable ignored) {
             // Fall back to a sane 70 degree perspective if the vanilla helper is unavailable.
@@ -223,7 +223,7 @@ public final class ZenRender {
                 .putMat4f(projection)
                 .putMat4f(IDENTITY);
         uniformData.rewind();
-        GpuBuffer uniformBuffer = encoder.createBuffer(() -> "Zen mesh uniforms",
+        GpuBuffer uniformBuffer = com.mojang.blaze3d.systems.RenderSystem.getDevice().createBuffer(() -> "Zen mesh uniforms",
                 GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_COPY_DST, uniformData);
 
         try (RenderPass pass = depthTest

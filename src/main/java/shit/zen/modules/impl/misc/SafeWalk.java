@@ -25,7 +25,7 @@ extends Module {
 
     @Override
     public void onDisable() {
-        boolean keyDown = InputConstants.isKeyDown(mc.getWindow().getWindow(), mc.options.keyShift.getKey().getValue());
+        boolean keyDown = InputConstants.isKeyDown(mc.getWindow().handle(), mc.options.keyShift.getKey().getValue());
         mc.options.keyShift.setDown(keyDown);
     }
 }

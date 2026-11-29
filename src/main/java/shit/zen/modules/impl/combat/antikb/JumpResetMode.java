@@ -225,7 +225,7 @@ public class JumpResetMode extends AntiKBMode {
         }
         if (this.isSuspending && this.currentPhase == Phase.GROUND) {
             if (!Scaffold.INSTANCE.isEnabled()) {
-                boolean down = InputConstants.isKeyDown(mc.getWindow().getWindow(), mc.options.keyJump.getKey().getValue());
+                boolean down = InputConstants.isKeyDown(mc.getWindow().handle(), mc.options.keyJump.getKey().getValue());
                 mc.options.keyJump.setDown(down);
             }
             return;
@@ -236,7 +236,7 @@ public class JumpResetMode extends AntiKBMode {
             return;
         }
         if (!Scaffold.INSTANCE.isEnabled()) {
-            boolean down = InputConstants.isKeyDown(mc.getWindow().getWindow(), mc.options.keyJump.getKey().getValue());
+            boolean down = InputConstants.isKeyDown(mc.getWindow().handle(), mc.options.keyJump.getKey().getValue());
             mc.options.keyJump.setDown(down);
         }
     }

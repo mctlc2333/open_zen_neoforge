@@ -113,7 +113,7 @@ public final class RenderHelper {
                 nativeImage.setPixel(x, y, bufferedImage.getRGB(x, y));
             }
         }
-        return new DynamicTexture(nativeImage);
+        return new DynamicTexture(() -> "zen-upload", nativeImage);
     }
 
     @Generated

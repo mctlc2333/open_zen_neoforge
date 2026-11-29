@@ -1,6 +1,5 @@
 package shit.zen.hud;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -10,6 +9,7 @@ import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
+import net.minecraft.resources.Identifier;
 import shit.zen.ClientBase;
 import shit.zen.render.DrawContext;
 import shit.zen.render.FontPresets;
@@ -17,6 +17,7 @@ import shit.zen.render.FontRenderer;
 import shit.zen.render.GlHelper;
 import shit.zen.render.Paint;
 import shit.zen.utils.render.ColorUtil;
+import shit.zen.utils.render.RenderUtil;
 
 public class TabListHud
 extends ClientBase
@@ -38,7 +39,7 @@ implements IHudElement {
             return;
         }
         ArrayList<PlayerInfo> players = new ArrayList<>(mc.getConnection().getOnlinePlayers());
-        players.sort(Comparator.comparing(p -> p.getProfile().getName()));
+        players.sort(Comparator.comparing(p -> p.getProfile().name()));
         Component header = TabListInfo.header;
         float headerHeight = header != null && !header.getString().isEmpty() ? (float)header.getString().split("\n").length * 11.0f : 20.0f;
         int rowsPerColumn = 20;
@@ -49,7 +50,7 @@ implements IHudElement {
             maxRowWidth = 0.0f;
             if (!players.isEmpty()) {
                 for (PlayerInfo player : players) {
-                    String name = player.getProfile().getName();
+                    String name = player.getProfile().name();
                     String ping = player.getLatency() + "ms";
                     rowWidth = 12.0f + nameFont.getWidth(name) + 5.0f + nameFont.getWidth(ping);
                     maxRowWidth = Math.max(maxRowWidth, rowWidth);
@@ -71,8 +72,12 @@ implements IHudElement {
             PlayerInfo player = players.get(i);
             shit.zen.render.gl.ZenRender.push(poseStack);
             shit.zen.render.gl.ZenRender.translate(poseStack, (float)(entryX), (float)(rowWidth));
-            guiGraphics.blit(player.getSkinLocation(), 0, 0, 8, 8, 8.0f, 8.0f, 8, 8, 64, 64);
-            guiGraphics.blit(player.getSkinLocation(), 0, 0, 8, 8, 40.0f, 8.0f, 8, 8, 64, 64);
+            Identifier skin = player.getSkin().body().texturePath();
+            if (skin != null) {
+                shit.zen.render.gl.ZenRender.bindTexture(shit.zen.render.gl.ZenTextures.resolveGameTexture(skin));
+                RenderUtil.drawTexturedRect(poseStack, 0, 0, 8, 8, 8, 8, 8, 8, 64, 64);
+                RenderUtil.drawTexturedRect(poseStack, 0, 0, 8, 8, 40, 8, 8, 8, 64, 64);
+            }
             shit.zen.render.gl.ZenRender.pop(poseStack);
         }
     }
@@ -83,7 +88,7 @@ implements IHudElement {
             return;
         }
         ArrayList<PlayerInfo> players = new ArrayList<>(mc.getConnection().getOnlinePlayers());
-        players.sort(Comparator.comparing(p -> p.getProfile().getName()));
+        players.sort(Comparator.comparing(p -> p.getProfile().name()));
         Component header = TabListInfo.header;
         Component footer = TabListInfo.footer;
         try (Paint paint = new Paint()){
@@ -119,7 +124,7 @@ implements IHudElement {
                 float available;
                 if (!players.isEmpty()) {
                     for (PlayerInfo player : players) {
-                        String name = player.getProfile().getName();
+                        String name = player.getProfile().name();
                         String ping = player.getLatency() + "ms";
                         rowWidth = 12.0f + nameFont.getWidth(name) + 5.0f + nameFont.getWidth(ping);
                         maxRowWidth = Math.max(maxRowWidth, rowWidth);
@@ -139,7 +144,7 @@ implements IHudElement {
                 rowWidth = rowsStartY + (float)row * 11.0f;
                 PlayerInfo player = players.get(i);
                 paint.setColor(this.colorWithAlpha(Color.WHITE.getRGB(), alpha));
-                String displayName = player.getProfile().getName();
+                String displayName = player.getProfile().name();
                 String ping = player.getLatency() + "ms";
                 float pingWidth = nameFont.getWidth(ping);
                 float nameMaxWidth = columnCount > 1 ? 128.0f - pingWidth - 5.0f : maxRowWidth - 8.0f - 4.0f - pingWidth - 5.0f;
@@ -248,7 +253,7 @@ implements IHudElement {
             maxRowWidth = 0.0f;
             if (mc.getConnection() != null) {
                 for (PlayerInfo player : mc.getConnection().getOnlinePlayers()) {
-                    String name = player.getProfile().getName();
+                    String name = player.getProfile().name();
                     String ping = player.getLatency() + "ms";
                     rowWidth = 12.0f + nameFont.getWidth(name) + 5.0f + nameFont.getWidth(ping);
                     maxRowWidth = Math.max(maxRowWidth, rowWidth);

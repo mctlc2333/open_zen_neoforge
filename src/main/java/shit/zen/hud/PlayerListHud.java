@@ -218,8 +218,8 @@ extends HudElement {
 
     private List<ItemStack> getPlayerItems(Player player) {
         Stream<ItemStack> stream = player == mc.player
-                ? Stream.concat(player.getInventory().items.stream(), Stream.concat(player.getInventory().armor.stream(), player.getInventory().offhand.stream()))
-                : Stream.concat(player.getInventory().armor.stream(), Stream.of(player.getMainHandItem(), player.getOffhandItem()));
+                ? Stream.concat(player.getInventory().getNonEquipmentItems().stream(), Stream.concat(shit.zen.utils.game.ItemCompat.armorSlots(player).stream(), shit.zen.utils.game.ItemCompat.offhandSlots(player).stream()))
+                : Stream.concat(shit.zen.utils.game.ItemCompat.armorSlots(player).stream(), Stream.of(player.getMainHandItem(), player.getOffhandItem()));
         return stream.filter(this::isCheatItem).collect(Collectors.toList());
     }
 
@@ -367,7 +367,6 @@ extends HudElement {
         } else {
             this.renderEntryGui(guiGraphics, finalX, y, panelWidth, this.wasRightAligned, globalAlpha, headSize, itemSize, padding, gap);
         }
-        guiGraphics.flush();
         if (this.wasRightAligned) {
             this.setX(drawX);
         }
@@ -494,7 +493,6 @@ extends HudElement {
             RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
             RenderSystem.disableBlend();
         }
-        guiGraphics.flush();
     }
 
     @Override

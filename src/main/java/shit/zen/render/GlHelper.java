@@ -46,7 +46,7 @@ public final class GlHelper {
     }
 
     public static void drawPlayerHeadRounded(AbstractClientPlayer player, float x, float y, float width, float height, float alpha, float radius) {
-        Identifier resourceLocation = player.getSkinTextureLocation();
+        Identifier resourceLocation = player.getSkin().body().texturePath();
         if (resourceLocation == null || ClientBase.mc.getTextureManager().getTexture(resourceLocation) == null) {
             return;
         }

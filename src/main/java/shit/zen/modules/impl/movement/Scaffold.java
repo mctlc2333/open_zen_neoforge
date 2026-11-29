@@ -117,8 +117,8 @@ public class Scaffold extends Module {
         if (mc != null && mc.player != null) {
             this.packetBatches.forEach(this::processBatchedPackets);
             this.packetBatches.clear();
-            boolean jumpDown = InputConstants.isKeyDown(mc.getWindow().getWindow(), mc.options.keyJump.getKey().getValue());
-            boolean shiftDown = InputConstants.isKeyDown(mc.getWindow().getWindow(), mc.options.keyShift.getKey().getValue());
+            boolean jumpDown = InputConstants.isKeyDown(mc.getWindow().handle(), mc.options.keyJump.getKey().getValue());
+            boolean shiftDown = InputConstants.isKeyDown(mc.getWindow().handle(), mc.options.keyShift.getKey().getValue());
             mc.options.keyJump.setDown(jumpDown);
             mc.options.keyShift.setDown(shiftDown);
             mc.options.keyUse.setDown(false);
@@ -194,7 +194,7 @@ public class Scaffold extends Module {
             mc.player.getInventory().selected = placeableSlot;
         }
 
-        boolean jumpHeld = InputConstants.isKeyDown(mc.getWindow().getWindow(), mc.options.keyJump.getKey().getValue());
+        boolean jumpHeld = InputConstants.isKeyDown(mc.getWindow().handle(), mc.options.keyJump.getKey().getValue());
         if (this.targetYLevel == -1
                 || this.targetYLevel > (int) Math.floor(mc.player.getY()) - 1
                 || mc.player.onGround()
@@ -318,7 +318,7 @@ public class Scaffold extends Module {
     public void onRender(RenderEvent event) {
         if (this.currentPlacement == null || mc.gameRenderer == null) return;
         PoseStack poseStack = new PoseStack();
-        Vec3 cameraPos = mc.gameRenderer.getMainCamera().getPosition();
+        Vec3 cameraPos = mc.gameRenderer.getMainCamera().position();
         shit.zen.render.gl.ZenRender.push(poseStack);
         shit.zen.render.gl.ZenRender.translate(poseStack, (float)(-cameraPos.x), (float)(-cameraPos.y));
         AABB box = new AABB(this.currentPlacement.position.relative(this.currentPlacement.facing));
@@ -473,7 +473,7 @@ public class Scaffold extends Module {
         if (this.currentPlacement == null || mc.player == null || mc.gameMode == null) return;
         if (!BlockUtil.isPlaceable(mc.player.getMainHandItem())) return;
         Direction facing = this.currentPlacement.facing;
-        boolean jumpHeld = InputConstants.isKeyDown(mc.getWindow().getWindow(), mc.options.keyJump.getKey().getValue());
+        boolean jumpHeld = InputConstants.isKeyDown(mc.getWindow().handle(), mc.options.keyJump.getKey().getValue());
         if (facing == null) return;
         if (facing == Direction.UP && !mc.player.onGround() && MovementUtil.isMoving() && !jumpHeld && !this.mode.is("Normal")) {
             return;

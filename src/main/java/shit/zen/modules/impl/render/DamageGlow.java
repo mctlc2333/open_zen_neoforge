@@ -65,7 +65,7 @@ public class DamageGlow extends Module {
         }
         float headYawDelta = entity.getYHeadRot() - entity.yBodyRot;
         float pitch = entity.getXRot();
-        float tickCount = entity.tickCount + mc.getFrameTime();
+        float tickCount = entity.tickCount + mc.getDeltaTracker().getGameTimeDeltaPartialTick(true);
         EntitySnapshot snapshot = new EntitySnapshot(now, now + 1500L,
                 entity.getX(), entity.getY(), entity.getZ(),
                 entity.xo, entity.yo, entity.zo,
@@ -125,7 +125,7 @@ public class DamageGlow extends Module {
             EntityRenderer renderer = mc.getEntityRenderDispatcher().getRenderer(entity);
             if (!(renderer instanceof LivingEntityRenderer livingRenderer)) continue;
             EntityModel model = livingRenderer.getModel();
-            Vec3 camera = mc.gameRenderer.getMainCamera().getPosition();
+            Vec3 camera = mc.gameRenderer.getMainCamera().position();
             float intensity = alpha * 0.18f;
             if (intensity <= 0.0f) continue;
             int saved = entity.hurtTime;

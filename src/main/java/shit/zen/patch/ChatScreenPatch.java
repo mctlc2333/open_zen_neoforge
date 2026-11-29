@@ -18,7 +18,7 @@ public class ChatScreenPatch {
             for (HudElement element : ZenClient.getInstance().getHudManager().getHudElements().stream().filter(Module::isEnabled).toList()) {
                 if (!element.isDragging()) continue;
                 element.mouseDragged(mouseX, mouseY);
-                boolean leftDown = GLFW.glfwGetMouseButton(ClientBase.mc.getWindow().getWindow(), 0) == 1;
+                boolean leftDown = GLFW.glfwGetMouseButton(ClientBase.mc.getWindow().handle(), 0) == 1;
                 if (!leftDown) {
                     element.setDragging(false);
                 }

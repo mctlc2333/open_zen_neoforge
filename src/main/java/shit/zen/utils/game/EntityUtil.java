@@ -20,7 +20,10 @@ import shit.zen.ClientBase;
 public class EntityUtil
 extends ClientBase {
     public static boolean isVisible(Entity entity) {
-        Frustum frustum = mc.levelRenderer.getFrustum();
+        Frustum frustum = mc.levelRenderer.getCapturedFrustum();
+        if (frustum == null) {
+            return true;
+        }
         return frustum.isVisible(entity.getBoundingBox());
     }
 
@@ -76,7 +79,7 @@ extends ClientBase {
         double entityY = entityPos.y();
         double entityZ = entityPos.z();
         Camera camera = mc.gameRenderer.getMainCamera();
-        Vec3 cameraPos = camera.getPosition();
+        Vec3 cameraPos = camera.position();
         Quaternionf cameraRotation = camera.rotation();
         Quaternionf invRotation = new Quaternionf(cameraRotation).conjugate();
         Vector3f relativePos = new Vector3f((float)(entityX - cameraPos.x), (float)(entityY - cameraPos.y), (float)(entityZ - cameraPos.z));

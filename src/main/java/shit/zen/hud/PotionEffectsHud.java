@@ -49,7 +49,7 @@ extends HudElement {
         }
 
         public net.minecraft.world.effect.MobEffect getEffect() {
-            return this.effectInstance.getEffect();
+            return this.effectInstance.getEffect().value();
         }
 
         public void updateEffect(MobEffectInstance instance) {
@@ -61,7 +61,7 @@ extends HudElement {
         }
 
         public void refreshDisplayText() {
-            this.effectName = this.effectInstance.getEffect().getDisplayName().getString();
+            this.effectName = this.effectInstance.getEffect().value().getDisplayName().getString();
             this.durationText = this.outer.formatDuration(this.effectInstance);
             this.amplifierText = this.outer.formatAmplifier(this.effectInstance.getAmplifier() + 1);
         }
@@ -94,7 +94,7 @@ extends HudElement {
             this.fadeAnim.tick();
             this.heightAnim.tick();
             this.widthAnim.tick();
-            if (!this.effectInstance.getEffect().isInstantenous()) {
+            if (!this.effectInstance.getEffect().value().isInstantenous()) {
                 this.refreshDisplayText();
             }
         }
@@ -196,7 +196,7 @@ extends HudElement {
                 currentY += animWidth + (animWidth > 0.0f ? spacing : 0.0f);
                 continue;
             }
-            int effectColor = this.getEffectColor(entry.effectInstance.getEffect());
+            int effectColor = this.getEffectColor(entry.effectInstance.getEffect().value());
             float barWidth = totalWidth - iconBoxWidth;
             float barX = x + iconBoxWidth;
             this.iconBgPaint.setColor(ColorUtil.fromARGB(30, 30, 35, (int)(80.0f * animHeight)));
@@ -244,7 +244,7 @@ extends HudElement {
         if (mobEffectInstance.isInfiniteDuration() || mobEffectInstance.getDuration() > 72000) {
             return "∞";
         }
-        return MobEffectUtil.formatDuration(mobEffectInstance, 1.0f).getString();
+        return MobEffectUtil.formatDuration(mobEffectInstance, 1.0f, 1.0f).getString();
     }
 
     @Override

@@ -141,7 +141,7 @@ public class KillAura extends Module {
         PoseStack poseStack = new PoseStack();
         shit.zen.render.gl.ZenRender.push(poseStack);
         Camera camera = mc.gameRenderer.getMainCamera();
-        Vec3 cameraPos = camera.getPosition();
+        Vec3 cameraPos = camera.position();
         shit.zen.render.gl.ZenRender.translate(poseStack, (float)(-cameraPos.x()), (float)(-cameraPos.y()));
 
         double dx = entity.getX() - entity.xOld;

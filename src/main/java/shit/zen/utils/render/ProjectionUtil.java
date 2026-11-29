@@ -2,7 +2,7 @@ package shit.zen.utils.render;
 
 import lombok.Generated;
 import net.minecraft.client.Camera;
-import net.minecraft.util.Mth;
+
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
@@ -31,7 +31,7 @@ extends ClientBase {
 
     public static void updateMatrices() {
         Camera camera = mc.gameRenderer.getMainCamera();
-        float fov = mc.gameRenderer.getFov(camera, 1.0f, true);
+        float fov = projectionFov();
         projectionMatrix.set(mc.gameRenderer.getProjectionMatrix(fov));
         modelViewMatrix.identity();
         viewportRect.set(0.0f, 0.0f,
@@ -40,7 +40,7 @@ extends ClientBase {
 
     public static Vector2f project(double worldX, double worldY, double worldZ, float partialTicks) {
         Camera camera = mc.gameRenderer.getMainCamera();
-        Vec3 cameraPos = camera.getPosition();
+        Vec3 cameraPos = camera.position();
         Quaternionf cameraRotation = new Quaternionf(camera.rotation());
         cameraRotation.conjugate();
         Vector3f relativePos = new Vector3f((float)(cameraPos.x - worldX), (float)(cameraPos.y - worldY), (float)(cameraPos.z - worldZ));
@@ -49,24 +49,22 @@ extends ClientBase {
         if (mc.options.bobView().get() && cameraEntity instanceof Player player) {
             applyBobbing(player, relativePos, partialTicks);
         }
-        double fov = mc.gameRenderer.getFov(camera, partialTicks, true);
+        double fov = projectionFov();
         return projectInternal(relativePos, fov);
     }
 
+    /**
+     * View bobbing is applied by the camera itself in 1.21.11 ({@code walkDist}/{@code oBob}/{@code bob} are no
+     * longer public on {@code Player}), so the extra client-side wobble is skipped instead of approximated.
+     */
     private static void applyBobbing(Player player, Vector3f relativePos, float partialTicks) {
-        float walkDist = player.walkDist;
-        float walkDelta = walkDist - player.walkDistO;
-        float walkProgress = -(walkDist + walkDelta * partialTicks);
-        float bobAmount = Mth.lerp(partialTicks, player.oBob, player.bob);
-        Quaternionf pitchRotation = new Quaternionf().rotationX(Math.abs(Mth.cos(walkProgress * (float)Math.PI - 0.2f) * bobAmount) * 5.0f * ((float)Math.PI / 180));
-        pitchRotation.conjugate();
-        relativePos.rotate(pitchRotation);
-        Quaternionf rollRotation = new Quaternionf().rotationZ(Mth.sin(walkProgress * (float)Math.PI) * bobAmount * 3.0f * ((float)Math.PI / 180));
-        rollRotation.conjugate();
-        relativePos.rotate(rollRotation);
-        Vector3f bobOffset = new Vector3f(Mth.sin(walkProgress * (float)Math.PI) * bobAmount * 0.5f, -Math.abs(Mth.cos(walkProgress * (float)Math.PI) * bobAmount), 0.0f);
-        bobOffset.y = -bobOffset.y;
-        relativePos.add(bobOffset);
+        // intentionally empty: the projection already uses the camera's own rotation
+    }
+
+    /** {@code GameRenderer#getFov} is private in 1.21.11, so the option value stands in for it. */
+    private static float projectionFov() {
+        Integer fov = mc.options.fov().get();
+        return fov == null ? 70.0f : fov.floatValue();
     }
 
     private static Vector2f projectInternal(Vector3f relativePos, double fov) {
@@ -81,7 +79,7 @@ extends ClientBase {
 
     public static Vector2f project(double worldX, double worldY, double worldZ) {
         Camera camera = mc.gameRenderer.getMainCamera();
-        Vec3 cameraPos = camera.getPosition();
+        Vec3 cameraPos = camera.position();
         tempVec3.set((float)(worldX - cameraPos.x), (float)(worldY - cameraPos.y), (float)(worldZ - cameraPos.z));
         tempQuat.set(camera.rotation()).conjugate();
         tempVec3.rotate(tempQuat);

@@ -134,7 +134,7 @@ public class Projectiles extends Module {
         boolean holdingThrowable = this.isThrowable(mainItem) || this.isThrowable(offItem);
         Item heldThrowable = this.isThrowable(mainItem) ? mainItem : offItem;
         PoseStack poseStack = new PoseStack();
-        Vec3 camera = mc.gameRenderer.getMainCamera().getPosition();
+        Vec3 camera = mc.gameRenderer.getMainCamera().position();
         shit.zen.render.gl.ZenRender.push(poseStack);
         shit.zen.render.gl.ZenRender.translate(poseStack, (float)(-camera.x), (float)(-camera.y));
         for (Entity entity : mc.level.entitiesForRendering()) {
@@ -304,7 +304,7 @@ public class Projectiles extends Module {
             x += dx;
             z += dz;
             y += dy;
-            if (y < mc.level.getMinBuildHeight() - 10) break;
+            if (y < mc.level.getMinY() - 10) break;
             dx *= 0.99;
             dy *= 0.99;
             dz *= 0.99;

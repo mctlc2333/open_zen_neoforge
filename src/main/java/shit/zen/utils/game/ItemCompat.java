@@ -142,4 +142,41 @@ public final class ItemCompat {
                 || stack.is(Items.PUMPKIN_SEEDS) || stack.is(Items.TORCHFLOWER_SEEDS) || stack.is(Items.PITCHER_POD)
                 || stack.is(Items.NETHER_WART);
     }
+    /** Armour slots in the order the 1.20 {@code Inventory.armor} list used: feet, legs, chest, head. */
+    public static java.util.List<ItemStack> armorSlots(net.minecraft.world.entity.LivingEntity entity) {
+        return java.util.List.of(
+                entity.getItemBySlot(EquipmentSlot.FEET),
+                entity.getItemBySlot(EquipmentSlot.LEGS),
+                entity.getItemBySlot(EquipmentSlot.CHEST),
+                entity.getItemBySlot(EquipmentSlot.HEAD));
+    }
+
+    /** Stand-in for the removed {@code Inventory.offhand} list. */
+    public static java.util.List<ItemStack> offhandSlots(net.minecraft.world.entity.LivingEntity entity) {
+        return java.util.List.of(entity.getItemBySlot(EquipmentSlot.OFFHAND));
+    }
+
+    /**
+     * Enchantment levels became registry driven in 1.21, so {@code EnchantmentHelper} wants a
+     * {@code Holder<Enchantment>} instead of the old {@code Enchantment} constant. This resolves the
+     * {@code ResourceKey} against the client level's registries and returns {@code 0} when unavailable.
+     */
+    public static int enchantLevel(ItemStack stack,
+                                   net.minecraft.resources.ResourceKey<net.minecraft.world.item.enchantment.Enchantment> key) {
+        if (stack == null || stack.isEmpty()) {
+            return 0;
+        }
+        try {
+            net.minecraft.client.multiplayer.ClientLevel level = net.minecraft.client.Minecraft.getInstance().level;
+            if (level == null) {
+                return 0;
+            }
+            net.minecraft.core.HolderGetter<net.minecraft.world.item.enchantment.Enchantment> getter =
+                    (net.minecraft.core.HolderGetter<net.minecraft.world.item.enchantment.Enchantment>) (net.minecraft.core.HolderGetter<?>)
+                            level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+            return stack.getEnchantments().getLevel(getter.getOrThrow(key));
+        } catch (Throwable ignored) {
+            return 0;
+        }
+    }
 }

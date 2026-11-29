@@ -70,7 +70,7 @@ extends Module {
         ArrayList<String> arrayList2 = new ArrayList<>();
         String string = mc.player.getName().getString();
         for (PlayerInfo playerInfo : arrayList) {
-            String string2 = playerInfo.getProfile().getName();
+            String string2 = playerInfo.getProfile().name();
             if (string2.equals(string)) continue;
             arrayList2.add(string2);
         }

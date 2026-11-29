@@ -278,7 +278,7 @@ public class OpalNameTag extends NameTagStyle {
         if (mc.level == null || mc.player == null) return;
         String objective = packet.getObjectiveName();
         if (!"belowHealth".equals(objective) && !"health".equals(objective)) return;
-        if (packet.getOwner().equals(mc.player.getGameProfile().getName())) return;
+        if (packet.getOwner().equals(mc.player.getGameProfile().name())) return;
         scoreboardHealthMap.computeIfAbsent(packet.getOwner(), k -> new AtomicInteger()).set(packet.getScore());
     }
 

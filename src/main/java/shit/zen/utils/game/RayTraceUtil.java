@@ -44,7 +44,7 @@ extends ClientBase {
         HitResult hitResult = null;
         Entity entity = mc.getCameraEntity();
         if (entity != null && mc.level != null) {
-            double pickRange = mc.gameMode.getPickRange();
+            double pickRange = mc.player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.BLOCK_INTERACTION_RANGE);
             hitResult = RayTraceUtil.rayTrace(pickRange, partialTicks, true, rotation.getYaw(), rotation.getPitch());
         }
         return hitResult;
@@ -92,7 +92,7 @@ extends ClientBase {
         if (entity == null || mc.level == null) {
             return null;
         }
-        float partialTicks = mc.getFrameTime();
+        float partialTicks = mc.getDeltaTracker().getGameTimeDeltaPartialTick(true);
         Vec3 eyePos = entity.getEyePosition(partialTicks);
         Vec3 lookDir = RotationUtil.directionFromRotation(rotation);
         Vec3 endPos = eyePos.add(lookDir.x * range, lookDir.y * range, lookDir.z * range);

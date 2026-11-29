@@ -5,6 +5,7 @@ import java.util.List;
 import lombok.Getter;
 import lombok.NonNull;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
@@ -58,16 +59,22 @@ extends Screen {
         this.closing = true;
     }
 
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubled) {
+        double mouseX = event.x();
+        double mouseY = event.y();
+        int button = event.button();
         for (CategoryPanel categoryPanel : categoryPanels) {
             if (!categoryPanel.mouseClicked(mouseX, mouseY, button)) continue;
             focusedPanel = categoryPanel;
             return true;
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(event, doubled);
     }
 
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+    public boolean mouseReleased(MouseButtonEvent event) {
+        double mouseX = event.x();
+        double mouseY = event.y();
+        int button = event.button();
         for (CategoryPanel categoryPanel : categoryPanels) {
             categoryPanel.mouseReleased(mouseX, mouseY, button);
         }
@@ -78,7 +85,8 @@ extends Screen {
         return false;
     }
 
-    public boolean mouseScrolled(double mouseX, double mouseY, double scrollDelta) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+        double scrollDelta = verticalAmount;
         for (CategoryPanel categoryPanel : categoryPanels) {
             if (!categoryPanel.mouseScrolled(mouseX, mouseY, scrollDelta)) continue;
             return true;

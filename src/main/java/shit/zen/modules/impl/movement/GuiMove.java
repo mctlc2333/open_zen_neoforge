@@ -47,7 +47,7 @@ extends Module {
     }
 
     private boolean isMovementKey(KeyMapping keyMapping) {
-        return InputConstants.isKeyDown(mc.getWindow().getWindow(), keyMapping.getDefaultKey().getValue());
+        return InputConstants.isKeyDown(mc.getWindow().handle(), keyMapping.getDefaultKey().getValue());
     }
 
     private static float getMovementSpeed(boolean forward, boolean back) {

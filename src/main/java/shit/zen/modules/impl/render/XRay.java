@@ -247,7 +247,7 @@ public class XRay extends Module {
         if (!ZenClient.isReady()) {
             return;
         }
-        Vec3 cameraPos = mc.gameRenderer.getMainCamera().getPosition();
+        Vec3 cameraPos = mc.gameRenderer.getMainCamera().position();
         PoseStack poseStack = new PoseStack();
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
@@ -473,7 +473,7 @@ public class XRay extends Module {
         float screenHeight = mc.getWindow().getGuiScaledHeight();
         float centerX = screenWidth / 2.0F;
         float centerY = screenHeight / 2.0F;
-        Vec3 cameraPos = mc.gameRenderer.getMainCamera().getPosition();
+        Vec3 cameraPos = mc.gameRenderer.getMainCamera().position();
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder buffer = tesselator.getBuilder();
         RenderSystem.enableBlend();
@@ -899,7 +899,7 @@ public class XRay extends Module {
         int baseZ = chunkZ << 4;
         for (int x = 0; x < 16; x++) {
             for (int z = 0; z < 16; z++) {
-                for (int y = mc.level.getMinBuildHeight(); y < mc.level.getMaxBuildHeight(); y++) {
+                for (int y = mc.level.getMinY(); y < mc.level.getMaxBuildHeight(); y++) {
                     if (this.isSameOreFamily(mc.level.getBlockState(new BlockPos(baseX + x, y, baseZ + z)).getBlock(), ore)) {
                         oreCount++;
                     }

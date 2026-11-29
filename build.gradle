@@ -290,6 +290,8 @@ tasks.withType(JavaCompile).configureEach {
     // Lombok is an annotation processor here: drop any '-proc:none' a plugin may have injected,
     // otherwise every @Getter/@Setter silently disappears and the whole tree fails to compile.
     options.compilerArgs.removeAll { arg -> arg.toString() == '-proc:none' }
+    // Report far beyond javac's default 100-error cap so one CI run exposes the whole backlog.
+    options.compilerArgs.addAll(['-Xmaxerrs', '2000'])
     doFirst {
         if (System.getenv('ZEN_CI_DIAG') != null) {
             logger.lifecycle("[zen] javac args      = ${options.compilerArgs}")

@@ -8,6 +8,9 @@ import javax.annotation.Nonnull;
 
 import lombok.Getter;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import shit.zen.ZenClient;
@@ -139,9 +142,9 @@ extends Screen {
         int centerX = this.width / 2;
         int centerY = this.height / 2;
         shit.zen.render.gl.ZenRender.push(guiGraphics.pose());
-        guiGraphics.pose().translate((float)centerX, (float)centerY, 0.0f);
+        shit.zen.render.gl.ZenRender.translate(guiGraphics.pose(), (float)centerX, (float)centerY);
         shit.zen.render.gl.ZenRender.scale(guiGraphics.pose(), (float)(scaleFactor), (float)(scaleFactor));
-        guiGraphics.pose().translate((float)(-centerX), (float)(-centerY), 0.0f);
+        shit.zen.render.gl.ZenRender.translate(guiGraphics.pose(), (float)(-centerX), (float)(-centerY));
         float overlayScale = this.currentOpenState == PanelClickGui.ScaleSwitchState.FADING_OUT
                 || this.currentOpenState == PanelClickGui.ScaleSwitchState.WAITING
                 ? this.targetScale : this.currentScale;
@@ -198,7 +201,10 @@ extends Screen {
         TextGlow.drawBackground(guiGraphics.pose(), panelX, panelY, panelWidth, panelHeight, 12.0f * this.currentScale, alpha);
     }
 
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubled) {
+        double mouseX = event.x();
+        double mouseY = event.y();
+        int button = event.button();
         if (this.openProgress < 1.0f) {
             return true;
         }
@@ -258,20 +264,24 @@ extends Screen {
         if (!handled) {
             NumberSettingRenderer.clearEditing();
         }
-        return handled || super.mouseClicked(mouseX, mouseY, button);
+        return handled || super.mouseClicked(event, doubled);
     }
 
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+    public boolean mouseReleased(MouseButtonEvent event) {
+        double mouseX = event.x();
+        double mouseY = event.y();
+        int button = event.button();
         if (this.openProgress < 1.0f) {
             return true;
         }
         this.moduleListPanel.onMouseRelease();
         this.settingsPanel.onMouseRelease(mouseX, mouseY, button);
         this.profileWidget.onMouseRelease();
-        return super.mouseReleased(mouseX, mouseY, button);
+        return super.mouseReleased(event);
     }
 
-    public boolean mouseScrolled(double mouseX, double mouseY, double scrollDelta) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+        double scrollDelta = verticalAmount;
         if (this.openProgress < 1.0f) {
             return true;
         }
@@ -287,20 +297,26 @@ extends Screen {
             this.settingsPanel.onScroll(scrollDelta, this.currentScale);
             return true;
         }
-        return super.mouseScrolled(mouseX, mouseY, scrollDelta);
+        return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
     }
 
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+    public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+        double mouseX = event.x();
+        double mouseY = event.y();
+        int button = event.button();
         if (this.openProgress < 1.0f) {
             return true;
         }
         this.moduleListPanel.onMouseDrag(mouseX, mouseY, this.currentScale);
         this.settingsPanel.onMouseDrag(mouseX, mouseY, this.currentScale);
         this.profileWidget.onMouseDrag((int)mouseX, (int)mouseY);
-        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+        return super.mouseDragged(event, dragX, dragY);
     }
 
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    public boolean keyPressed(KeyEvent event) {
+        int keyCode = event.key();
+        int scanCode = event.scancode();
+        int modifiers = event.modifiers();
         if (this.keybindOverlay.onKeyPress(keyCode, scanCode, modifiers)) {
             return true;
         }
@@ -330,10 +346,11 @@ extends Screen {
             this.onClose();
             return true;
         }
-        return super.keyPressed(keyCode, scanCode, modifiers);
+        return super.keyPressed(event);
     }
 
-    public boolean charTyped(char c, int modifiers) {
+    public boolean charTyped(CharacterEvent event) {
+        char c = (char)(event.codepoint());
         if (this.searchActive && this.searchFocused) {
             this.searchCursorTime = System.currentTimeMillis();
             this.searchQuery = this.searchQuery + c;
@@ -343,7 +360,7 @@ extends Screen {
         if (NumberSettingRenderer.onCharTyped(c)) {
             return true;
         }
-        return super.charTyped(c, modifiers);
+        return super.charTyped(event);
     }
 
     public boolean isPauseScreen() {

@@ -56,11 +56,11 @@ extends Module {
         if (mc.player == null) {
             return false;
         }
-        for (ItemStack itemStack : mc.player.getInventory().items) {
+        for (ItemStack itemStack : mc.player.getInventory().getNonEquipmentItems()) {
             if (itemStack.getItem() != Items.COMPASS) continue;
             return true;
         }
-        return mc.player.getInventory().offhand.get(0).getItem() == Items.COMPASS;
+        return shit.zen.utils.game.ItemCompat.offhandSlots(mc.player).get(0).getItem() == Items.COMPASS;
     }
 
     @EventTarget

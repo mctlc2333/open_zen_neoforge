@@ -28,7 +28,7 @@ public class NeverloseWatermark {
     private final Paint accentPaint = new Paint().setColor(ColorUtil.fromRGB(42, 180, 255));
 
     public void onRender2D(Render2DEvent render2DEvent) {
-        if (ClientBase.mc.options.renderDebug) {
+        if (ClientBase.mc.getDebugOverlay().showDebugScreen()) {
             return;
         }
         float screenWidth = ClientBase.mc.getWindow().getGuiScaledWidth();
@@ -53,7 +53,7 @@ public class NeverloseWatermark {
     }
 
     public void onGlRender(GlRenderEvent glRenderEvent) {
-        if (ClientBase.mc.options.renderDebug) {
+        if (ClientBase.mc.getDebugOverlay().showDebugScreen()) {
             return;
         }
         float screenWidth = ClientBase.mc.getWindow().getGuiScaledWidth();
@@ -118,7 +118,7 @@ public class NeverloseWatermark {
     }
 
     private String getServerName() {
-        return ClientBase.mc.player != null ? ClientBase.mc.player.getGameProfile().getName() : ZenLang.t("Player");
+        return ClientBase.mc.player != null ? ClientBase.mc.player.getGameProfile().name() : ZenLang.t("Player");
     }
 
     private String getPingText() {

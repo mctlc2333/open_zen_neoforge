@@ -100,7 +100,7 @@ extends HelperBase {
         }
         Color color = new Color(255, 0, 0);
         PoseStack poseStack = new PoseStack();
-        Vec3 vec3 = mc.gameRenderer.getMainCamera().getPosition();
+        Vec3 vec3 = mc.gameRenderer.getMainCamera().position();
         shit.zen.render.gl.ZenRender.push(poseStack);
         shit.zen.render.gl.ZenRender.translate(poseStack, (float)(-vec3.x), (float)(-vec3.y));
         AABB aABB = new AABB(this.firePos);

@@ -41,8 +41,8 @@ extends HudElement {
     public void onPacket(PacketEvent packetEvent) {
         Packet<?> packet = packetEvent.getPacket();
         if (packet instanceof ClientboundSetScorePacket clientboundSetScorePacket) {
-            if (mc.level != null && mc.player != null && ("belowHealth".equals(clientboundSetScorePacket.getObjectiveName()) || "health".equals(clientboundSetScorePacket.getObjectiveName())) && !clientboundSetScorePacket.getOwner().equals(mc.player.getGameProfile().getName())) {
-                playerHealthMap.computeIfAbsent(clientboundSetScorePacket.getOwner(), string -> new AtomicInteger()).set(clientboundSetScorePacket.getScore());
+            if (mc.level != null && mc.player != null && ("belowHealth".equals(clientboundSetScorePacket.objectiveName()) || "health".equals(clientboundSetScorePacket.objectiveName())) && !clientboundSetScorePacket.owner().equals(mc.player.getGameProfile().name())) {
+                playerHealthMap.computeIfAbsent(clientboundSetScorePacket.owner(), string -> new AtomicInteger()).set(clientboundSetScorePacket.score());
             }
         }
     }

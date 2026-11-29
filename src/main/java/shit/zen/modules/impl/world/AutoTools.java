@@ -85,7 +85,7 @@ extends Module {
             ItemStack itemStack = mc.player.getInventory().getItem(i);
             if (ItemUtil.isWeaponItem(itemStack) || itemStack.isEmpty() || blockState.isAir() || ItemCompat.isSword(itemStack) && !(block instanceof WebBlock)) continue;
             float destroySpeed = itemStack.getItem().getDestroySpeed(itemStack, blockState);
-            if (destroySpeed > 1.0f && !(block instanceof DropExperienceBlock) && !(block instanceof RedStoneOreBlock) && (efficiencyLevel = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.BLOCK_EFFICIENCY, itemStack)) > 0) {
+            if (destroySpeed > 1.0f && !(block instanceof DropExperienceBlock) && !(block instanceof RedStoneOreBlock) && (efficiencyLevel = shit.zen.utils.game.ItemCompat.enchantLevel(itemStack, Enchantments.EFFICIENCY)) > 0) {
                 destroySpeed += (float)(efficiencyLevel * efficiencyLevel + 1);
             }
             if (!(destroySpeed > bestSpeed)) continue;

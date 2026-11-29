@@ -60,8 +60,8 @@ extends ClientBase {
 
     public static double getBaseSpeed() {
         double baseSpeed = 0.2875;
-        if (mc.player.hasEffect(MobEffects.MOVEMENT_SPEED)) {
-            int amplifier = mc.player.getEffect(MobEffects.MOVEMENT_SPEED).getAmplifier();
+        if (mc.player.hasEffect(MobEffects.SPEED)) {
+            int amplifier = mc.player.getEffect(MobEffects.SPEED).getAmplifier();
             baseSpeed *= 1.0 + 0.2 * (double)(amplifier + 1);
         }
         return baseSpeed;
@@ -76,8 +76,9 @@ extends ClientBase {
     }
 
     public static void setSpeed(double speed) {
-        float forward = mc.player.input.forwardImpulse;
-        float strafe = mc.player.input.leftImpulse;
+        net.minecraft.world.phys.Vec2 move = mc.player.input.getMoveVector();
+        float forward = move == null ? 0.0f : move.y;
+        float strafe = move == null ? 0.0f : move.x;
         float yaw = mc.player.getYRot();
         if (forward == 0.0f && strafe == 0.0f) {
             mc.player.setDeltaMovement(0.0, mc.player.getDeltaMovement().y, 0.0);
@@ -148,7 +149,11 @@ extends ClientBase {
     }
 
     public static boolean isInputActive() {
-        return mc.player != null && mc.level != null && ((double)mc.player.input.forwardImpulse != 0.0 || (double)mc.player.input.leftImpulse != 0.0);
+        if (mc.player == null || mc.level == null) {
+            return false;
+        }
+        net.minecraft.world.phys.Vec2 move = mc.player.input.getMoveVector();
+        return move != null && (move.x != 0.0f || move.y != 0.0f);
     }
 
     public static double getDirectionYaw(float yaw, double forward, double strafe) {

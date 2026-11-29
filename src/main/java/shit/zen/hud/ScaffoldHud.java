@@ -46,7 +46,7 @@ implements IHudElement {
         float iconX = x + 8.0f;
         float iconY = y + 8.0f;
         if (alpha > 0.1f && iconSize - 4.0f > 0.0f) {
-            guiGraphics.renderItem(blockItem, (int)iconX + 2, (int)iconY + 2, 0, (int)iconSize - 4);
+            guiGraphics.renderItem(blockItem, (int)iconX + 2, (int)iconY + 2);
         }
     }
 

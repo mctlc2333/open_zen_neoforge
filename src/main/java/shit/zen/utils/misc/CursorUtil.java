@@ -7,7 +7,7 @@ import shit.zen.ClientBase;
 
 public class CursorUtil {
     private static final Map<Integer, Long> cursorCache = new HashMap<>();
-    static long windowHandle = ClientBase.mc.getWindow().getWindow();
+    static long windowHandle = ClientBase.mc.getWindow().handle();
 
     public static boolean isInBounds(float mouseX, float mouseY, float x, float y, float width, float height) {
         return mouseX > x && mouseY > y && mouseX < x + width && mouseY < y + height;

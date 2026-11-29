@@ -212,7 +212,7 @@ public class Backtrack extends Module {
         double halfWidth = tracker.player.getBbWidth() / 2.0;
         double height = tracker.player.getBbHeight();
         shit.zen.render.gl.ZenRender.push(poseStack);
-        Vec3 camera = mc.gameRenderer.getMainCamera().getPosition();
+        Vec3 camera = mc.gameRenderer.getMainCamera().position();
         shit.zen.render.gl.ZenRender.translate(poseStack, (float)(pos.x - camera.x), (float)(pos.y - camera.y));
         AABB box = new AABB(-halfWidth, 0.0, -halfWidth, halfWidth, height, halfWidth);
         Color fill = new Color(255, 255, 255, 64);

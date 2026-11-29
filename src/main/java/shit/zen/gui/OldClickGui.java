@@ -3,6 +3,7 @@ package shit.zen.gui;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import shit.zen.ZenClient;
@@ -41,21 +42,28 @@ extends Screen {
         super.render(guiGraphics, mouseX, mouseY, partialTicks);
     }
 
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+    public boolean mouseReleased(MouseButtonEvent event) {
+        double mouseX = event.x();
+        double mouseY = event.y();
+        int button = event.button();
         for (CategoryPanel categoryPanel : this.categoryPanels) {
             categoryPanel.mouseReleased(mouseX, mouseY, button);
         }
-        return super.mouseReleased(mouseX, mouseY, button);
+        return super.mouseReleased(event);
     }
 
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubled) {
+        double mouseX = event.x();
+        double mouseY = event.y();
+        int button = event.button();
         for (CategoryPanel categoryPanel : this.categoryPanels) {
             categoryPanel.mouseClicked(mouseX, mouseY, button);
         }
         return true;
     }
 
-    public boolean mouseScrolled(double mouseX, double mouseY, double scrollDelta) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+        double scrollDelta = verticalAmount;
         for (CategoryPanel categoryPanel : this.categoryPanels) {
             categoryPanel.mouseScrolled(mouseX, mouseY, scrollDelta);
         }
