@@ -92,8 +92,8 @@ jobs:
       - name: Install Qt 6
         uses: jurplel/install-qt-action@v4
         with:
-          version: '6.5.3'
-          arch: 'win64_msvc2019_64'
+          version: '6.8.2'
+          arch: 'win64_msvc2022_64'
           cache: true
 
       - name: Configure CMake
