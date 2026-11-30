@@ -169,6 +169,7 @@ jobs:
           $src = 'artifacts/openzen-native/native/dist'
           if (-not (Test-Path -LiteralPath $src)) { throw "missing $src" }
           New-Item -ItemType Directory -Force -Path pkg | Out-Null
+          New-Item -ItemType Directory -Force -Path release | Out-Null
           $root = (Resolve-Path -LiteralPath $src).Path
           Get-ChildItem -LiteralPath $src -Recurse -File | ForEach-Object {
               if ($_.Name -eq 'OpenZen.dll') { return }
@@ -177,9 +178,15 @@ jobs:
               New-Item -ItemType Directory -Force -Path (Split-Path -Parent $dst) | Out-Null
               Copy-Item -LiteralPath $_.FullName -Destination $dst -Force
           }
-          Compress-Archive -Path 'pkg/*' -DestinationPath 'OpenZenLoader-win64.zip' -Force
-          Get-ChildItem pkg -Recurse -File | Measure-Object -Property Length -Sum |
-              ForEach-Object { "bundle: $($_.Count) files, $([math]::Round($_.Sum/1MB,1)) MB" }
+          Compress-Archive -Path 'pkg/*' -DestinationPath 'release/OpenZenLoader-win64.zip' -Force
+
+          # download-artifact 会把 artifact 名当成一层目录；这里不猜路径，直接找唯一的 jar。
+          $jar = Get-ChildItem -Path artifacts -Recurse -Filter *.jar -File |
+              Where-Object { $_.FullName -match 'openzen-jars' } | Select-Object -First 1
+          if (-not $jar) { throw 'no jar found under artifacts/openzen-jars' }
+          Copy-Item -LiteralPath $jar.FullName -Destination "release/$($jar.Name)" -Force
+
+          Get-ChildItem release -Recurse -File | ForEach-Object { "{0}  {1:N1} MB" -f $_.Name, ($_.Length/1MB) }
 
       - name: Create release
         uses: softprops/action-gh-release@v2
@@ -187,8 +194,7 @@ jobs:
           tag_name: ${{ steps.ver.outputs.tag }}
           name: ${{ steps.ver.outputs.tag }}
           files: |
-            artifacts/openzen-jars/build/libs/*.jar
-            OpenZenLoader-win64.zip
+            release/*
           fail_on_unmatched_files: true
           body: |
             自动构建发布，对应 commit `${{ github.sha }}`（${{ steps.ver.outputs.subject }}）。
