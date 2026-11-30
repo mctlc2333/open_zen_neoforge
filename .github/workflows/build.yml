@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: build-${{ github.ref }}
@@ -128,3 +128,77 @@ jobs:
             build/libs/*.jar
           if-no-files-found: warn
           retention-days: 14
+
+  # 每次 main 分支构建成功就发一个 Release：
+  #   tag    = v<gradle.properties 里的 mod_version>-build-<run_number>
+  #   资产   = hey-1.0.jar + OpenZenLoader-win64.zip（exe + Qt 运行时）
+  #   不上传  独立的 OpenZen.dll —— 它已经嵌在 exe 的 RCDATA 里，对外没有意义。
+  release:
+    name: Publish release
+    runs-on: ubuntu-latest
+    needs: [build, native]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Read version from gradle.properties
+        id: ver
+        shell: pwsh
+        run: |
+          $props = Get-Content gradle.properties -Raw
+          $m = [regex]::Match($props, '(?m)^\s*mod_version\s*=\s*(\S+)\s*$')
+          if (-not $m.Success) { throw 'mod_version not found in gradle.properties' }
+          $v = $m.Groups[1].Value
+          $tag = "v$v-build-$env:GITHUB_RUN_NUMBER"
+          "version=$v" >> $env:GITHUB_OUTPUT
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+          "subject=$(git log -1 --pretty=%s)" >> $env:GITHUB_OUTPUT
+
+      # 只打包 windeployqt 产出的发行目录；OpenZen.dll / build/libs 里的中间物不进包。
+      - name: Package loader bundle
+        shell: pwsh
+        run: |
+          $src = 'artifacts/openzen-native/native/dist'
+          if (-not (Test-Path -LiteralPath $src)) { throw "missing $src" }
+          New-Item -ItemType Directory -Force -Path pkg | Out-Null
+          $root = (Resolve-Path -LiteralPath $src).Path
+          Get-ChildItem -LiteralPath $src -Recurse -File | ForEach-Object {
+              if ($_.Name -eq 'OpenZen.dll') { return }
+              $rel = $_.FullName.Substring($root.Length + 1)
+              $dst = Join-Path 'pkg' $rel
+              New-Item -ItemType Directory -Force -Path (Split-Path -Parent $dst) | Out-Null
+              Copy-Item -LiteralPath $_.FullName -Destination $dst -Force
+          }
+          Compress-Archive -Path 'pkg/*' -DestinationPath 'OpenZenLoader-win64.zip' -Force
+          Get-ChildItem pkg -Recurse -File | Measure-Object -Property Length -Sum |
+              ForEach-Object { "bundle: $($_.Count) files, $([math]::Round($_.Sum/1MB,1)) MB" }
+
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.ver.outputs.tag }}
+          name: ${{ steps.ver.outputs.tag }}
+          files: |
+            artifacts/openzen-jars/build/libs/*.jar
+            OpenZenLoader-win64.zip
+          fail_on_unmatched_files: true
+          body: |
+            自动构建发布，对应 commit `${{ github.sha }}`（${{ steps.ver.outputs.subject }}）。
+
+            ## 下载
+            - `OpenZenLoader-win64.zip` — 解压后直接双击 `OpenZenLoader.exe`（会弹 UAC，注入需要提权）
+            - `*.jar` — Java 载荷，zip 里的 exe 已内嵌同一份，一般不用单独下载
+
+            ## 环境
+            - Minecraft 1.21.11 + NeoForge 21.11.42（Java 21）
+            - 独立 `OpenZen.dll` 不随发布提供：它已作为资源嵌在 exe 内，运行时不落盘
+
+            build run: ${{ github.run_number }} · ${{ github.run_id }}
