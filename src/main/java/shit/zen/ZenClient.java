@@ -141,6 +141,9 @@ public class ZenClient extends ClientBase {
     }
 
     public static boolean isReady() {
+        if (mc == null) {
+            mc = getMcInstance();
+        }
         return instance != null
                 && ZenClient.instance.eventBus != null
                 && isReady

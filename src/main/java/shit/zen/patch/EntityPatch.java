@@ -21,7 +21,7 @@ import shit.zen.utils.misc.ReflectionUtil;
 public class EntityPatch {
     @Inject(method = "makeStuckInBlock", desc = "(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/phys/Vec3;)V", at = @At(At.Type.TAIL))
     public static void onMakeStuckInBlock(Entity entity, BlockState state, Vec3 motion, CallbackInfo callbackInfo) {
-        if (ClientBase.mc.player != entity) return;
+        if (ClientBase.mc == null || !ZenClient.isReady() || ClientBase.mc.player != entity) return;
         StuckInBlockEvent event = new StuckInBlockEvent(state, motion);
         ZenClient.getInstance().getEventBus().call(event);
         if (event.isCancelled()) {

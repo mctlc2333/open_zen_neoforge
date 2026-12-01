@@ -18,7 +18,7 @@ public class ClientLevelPatch {
             slice = @Slice(startIndex = 2, endIndex = 2)
     )
     public static void onTickEntity(ClientLevel level, Entity entity, Invocation<Entity, Void> original) throws Exception {
-        if (!ClientBase.delayPackets.isEmpty() && entity == ClientBase.mc.player) {
+        if (ClientBase.mc != null && !ClientBase.delayPackets.isEmpty() && entity == ClientBase.mc.player) {
             Runnable delayed = ClientBase.delayPackets.poll();
             if (delayed != null) {
                 delayed.run();

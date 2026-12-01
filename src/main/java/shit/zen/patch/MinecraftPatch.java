@@ -41,6 +41,7 @@ public class MinecraftPatch {
         // bootstrap is no longer needed.
         initialized = true;
         ZenHooks.asmHooksActive = true;
+        ClientBase.mc = minecraft;
         if (ZenClient.isReady()) {
             ZenClient.serverTickRate = 1.0f;
             ClientBase.yaw = minecraft.player.getYRot();

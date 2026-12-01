@@ -83,7 +83,7 @@ public class LivingEntityPatch {
 
     @Inject(method = "travel", desc = "(Lnet/minecraft/world/phys/Vec3;)V", at = @At(At.Type.HEAD))
     public static void onTravel(LivingEntity entity, Vec3 movement, CallbackInfo callbackInfo) throws Exception {
-        if (entity == null || entity != ClientBase.mc.player || !ZenClient.isReady()) return;
+        if (entity == null || ClientBase.mc == null || !ZenClient.isReady() || entity != ClientBase.mc.player) return;
         JumpEvent event = new JumpEvent();
         ZenClient.getInstance().getEventBus().call(event);
         if (event.isCancelled()) {

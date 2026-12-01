@@ -13,13 +13,10 @@ import shit.zen.asm.Bootstrap;
  * jar onto the Forge GameClassLoader, so {@link ZenClient} and all 21 patch
  * handler classes share Minecraft's class loader.
  *
- * <p>This entry point intentionally does <b>not</b> construct {@link ZenClient}.
- * Once {@link PatchAgent#installPatchesAndRetransform()} returns, the
- * retransformed {@code Minecraft.tick()} contains the injected
- * {@code MinecraftPatch.onTick} prologue that lazily constructs {@link
- * ZenClient} on the next tick. Letting the existing tick-driven lazy-init run
- * keeps the DLL path and the mod path identical from {@code ZenClient.init}
- * onwards.</p>
+ * <p>Injection does not go through FML, so the {@code @Mod} class is never
+ * constructed by the loader: {@link ZenClient} must be instantiated here.
+ * Its {@code init()} registers the patch classes, retransforms the already
+ * loaded targets and wires the NeoForge event bridge.</p>
  */
 public final class DllBootstrap {
     private static final Logger LOGGER = LogManager.getLogger(DllBootstrap.class);
@@ -44,16 +41,26 @@ public final class DllBootstrap {
             // Load mojmap → SRG mappings before we attempt any retransform.
             Bootstrap.init();
 
-            // Register the 21 patch classes and trigger retransform of the
-            // already-loaded Minecraft targets. After this returns,
-            // Minecraft.tick / LocalPlayer.tick / etc. carry the injected
-            // prologues; the next tick will invoke MinecraftPatch.onTick which
-            // performs the real ZenClient construction via its existing
-            // lazy-init path.
-            ZenClient.registerPatches();
-            PatchAgent.installPatchesAndRetransform();
+            // On the DLL path the jar is NOT in the mods folder, so FML never
+            // constructs the @Mod class — nothing else will ever create
+            // ZenClient. Construct it here; its init() registers the patch
+            // classes, retransforms the already-loaded targets and wires the
+            // NeoForge event bridge.
+            if (ZenClient.getInstance() == null) {
+                try {
+                    new ZenClient(null, null);
+                    LOGGER.info("ZenClient constructed on DLL path: {}", ZenClient.getInstance());
+                } catch (Throwable ctorFailure) {
+                    LOGGER.error("direct ZenClient construction failed, falling back to manual patch install",
+                            ctorFailure);
+                    ZenClient.registerPatches();
+                    PatchAgent.installPatchesAndRetransform();
+                }
+            } else {
+                LOGGER.info("ZenClient already constructed: {}", ZenClient.getInstance());
+            }
 
-            LOGGER.info("bootstrap done. client will be constructed on the next tick.");
+            LOGGER.info("bootstrap done. client={} ready={}", ZenClient.getInstance(), ZenClient.isReady());
         } catch (Throwable t) {
             LOGGER.error("bootstrap.start failed", t);
         }
