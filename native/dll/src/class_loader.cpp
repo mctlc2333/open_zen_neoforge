@@ -7,13 +7,34 @@ namespace openzen::classes {
 
 namespace {
     bool check_and_clear(JNIEnv* env, const char* where) {
-        if (env->ExceptionCheck()) {
-            log::error("JNI exception at %s", where);
-            env->ExceptionDescribe();
-            env->ExceptionClear();
-            return true;
+        if (!env->ExceptionCheck()) return false;
+        log::error("JNI exception at %s", where);
+        // ExceptionDescribe() goes to stderr, which a windowed game never shows.
+        // Pull the throwable out and log its toString() into openzen.log instead.
+        jthrowable t = env->ExceptionOccurred();
+        env->ExceptionClear();
+        if (t) {
+            jclass throwableCls = env->FindClass("java/lang/Throwable");
+            if (throwableCls) {
+                jmethodID toStringMid = env->GetMethodID(throwableCls, "toString",
+                                                         "()Ljava/lang/String;");
+                if (toStringMid) {
+                    jstring s = (jstring) env->CallObjectMethod(t, toStringMid);
+                    if (!env->ExceptionCheck() && s) {
+                        const char* chars = env->GetStringUTFChars(s, nullptr);
+                        if (chars) {
+                            log::error("  throwable: %s", chars);
+                            env->ReleaseStringUTFChars(s, chars);
+                        }
+                        env->DeleteLocalRef(s);
+                    }
+                    env->ExceptionClear();
+                }
+                env->DeleteLocalRef(throwableCls);
+            }
+            env->DeleteLocalRef(t);
         }
-        return false;
+        return true;
     }
 
     jvmtiEnv* get_jvmti(JavaVM* vm) {
@@ -132,6 +153,7 @@ jclass load_dll_bootstrap(JNIEnv* env, jobject game_loader,
     jclass classLoaderCls = env->FindClass("java/lang/ClassLoader");
     jmethodID loadClass = env->GetMethodID(classLoaderCls, "loadClass",
         "(Ljava/lang/String;)Ljava/lang/Class;");
+    log::info("loading bridge class %s via URLClassLoader", OZ_BRIDGE_FQCN);
     jstring name = env->NewStringUTF(OZ_BRIDGE_FQCN);
     jobject loaded = env->CallObjectMethod(urlcl, loadClass, name);
     if (check_and_clear(env, "URLClassLoader.loadClass GameLoaderBridge")) return nullptr;
