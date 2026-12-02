@@ -144,6 +144,28 @@ public class DrawContext {
         this.updateClipStack();
     }
 
+    /** Maps a local point through the current pose into vanilla GUI space. */
+    private int[] toScreenPoint(float x, float y) {
+        Matrix4f pose = this.poseStack.last().pose();
+        Vector4f point = new Vector4f(x, y, 0.0f, 1.0f).mul(pose);
+        return new int[]{(int)Math.floor(point.x), (int)Math.floor(point.y)};
+    }
+
+    /** Maps a local rectangle through the current pose into an axis-aligned vanilla GUI box, or null if degenerate. */
+    private int[] toScreenBox(float x1, float y1, float x2, float y2) {
+        Matrix4f pose = this.poseStack.last().pose();
+        Vector4f a = new Vector4f(x1, y1, 0.0f, 1.0f).mul(pose);
+        Vector4f b = new Vector4f(x2, y2, 0.0f, 1.0f).mul(pose);
+        int minX = (int)Math.floor(Math.min(a.x, b.x));
+        int minY = (int)Math.floor(Math.min(a.y, b.y));
+        int maxX = (int)Math.ceil(Math.max(a.x, b.x));
+        int maxY = (int)Math.ceil(Math.max(a.y, b.y));
+        if (maxX <= minX || maxY <= minY) {
+            return null;
+        }
+        return new int[]{minX, minY, maxX, maxY};
+    }
+
     private void updateClipStack() {
         if (!this.clipStack.isEmpty()) {
             this.clipStack.pop();
@@ -158,6 +180,22 @@ public class DrawContext {
     public void drawRectXYWH(float x, float y, float width, float height, Paint paint) {
         if (paint.getCapStyle() == Paint.StrokeCap.STROKE) {
             this.drawRectStroke(x, y, width, height, paint);
+            return;
+        }
+        if (this.guiGraphics != null) {
+            // Native GUI path: one fill per rectangle. The custom pipeline builds a vertex
+            // buffer, a uniform buffer and a render pass for every single rectangle, which is
+            // what made the panel crawl; vanilla fills are batched by GuiRenderer instead.
+            int[] box = this.toScreenBox(x, y, x + width, y + height);
+            if (box == null) {
+                return;
+            }
+            Paint.GradientCoords gradCoords = paint.getGradCoords();
+            if (gradCoords != null) {
+                this.guiGraphics.fillGradient(box[0], box[1], box[2], box[3], gradCoords.color1, gradCoords.color2);
+            } else {
+                this.guiGraphics.fill(box[0], box[1], box[2], box[3], paint.getColor());
+            }
             return;
         }
         this.setupColorShader();
@@ -193,6 +231,21 @@ public class DrawContext {
     }
 
     public void drawRoundedRect(RoundedRectangle roundedRectangle, Paint paint) {
+        if (this.guiGraphics != null && paint.getCapStyle() != Paint.StrokeCap.STROKE) {
+            // Native GUI path: the rounding was already approximated by the port, so a plain
+            // vanilla fill of the bounding box is visually equivalent and costs nothing on the GPU.
+            int[] box = this.toScreenBox(roundedRectangle.x1, roundedRectangle.y1, roundedRectangle.x2, roundedRectangle.y2);
+            if (box == null) {
+                return;
+            }
+            Paint.GradientCoords grad = paint.getGradCoords();
+            if (grad != null) {
+                this.guiGraphics.fillGradient(box[0], box[1], box[2], box[3], grad.color1, grad.color2);
+            } else {
+                this.guiGraphics.fill(box[0], box[1], box[2], box[3], paint.getColor());
+            }
+            return;
+        }
         int color2;
         int color1 = color2 = paint.getColor();
         boolean hasGradient = false;
@@ -277,6 +330,13 @@ public class DrawContext {
 
     public void drawString(String text, float x, float y, FontRenderer fontRenderer, Paint paint) {
         if (text == null || text.isEmpty()) {
+            return;
+        }
+        if (this.guiGraphics != null) {
+            // Native GUI path: vanilla font + vanilla text pipeline. The custom glyph atlas path
+            // was not drawing anything on 1.21.11, which is why the panel looked empty.
+            int[] point = this.toScreenPoint(x, y);
+            this.guiGraphics.drawString(Minecraft.getInstance().font, text, point[0], point[1], paint.getColor(), true);
             return;
         }
         CustomFont customFont = fontRenderer.getFont();
