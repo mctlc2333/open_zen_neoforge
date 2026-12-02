@@ -16,6 +16,7 @@ import shit.zen.settings.Setting;
 import shit.zen.settings.impl.BooleanSetting;
 import shit.zen.settings.impl.ModeSetting;
 import shit.zen.settings.impl.NumberSetting;
+import shit.zen.utils.misc.ZenLang;
 import shit.zen.utils.render.TextureUtil;
 
 public class SettingsHandler extends AbstractHttpHandler {
@@ -37,7 +38,7 @@ public class SettingsHandler extends AbstractHttpHandler {
                     for (Setting<?> setting : settings) {
                         Map<String, Object> entry = new HashMap<>();
                         entry.put("name", setting.getName());
-                        entry.put("displayName", setting.getName());
+                        entry.put("displayName", ZenLang.translate(setting.getName()));
                         if (setting instanceof NumberSetting numberSetting) {
                             entry.put("type", "slider");
                             entry.put("max", numberSetting.getMax());

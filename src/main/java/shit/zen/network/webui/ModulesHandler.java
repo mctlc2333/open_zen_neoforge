@@ -11,6 +11,7 @@ import java.util.Map;
 import shit.zen.ZenClient;
 import shit.zen.modules.Category;
 import shit.zen.modules.Module;
+import shit.zen.utils.misc.ZenLang;
 import shit.zen.utils.render.TextureUtil;
 
 public class ModulesHandler extends AbstractHttpHandler {
@@ -39,6 +40,7 @@ public class ModulesHandler extends AbstractHttpHandler {
                 continue;
             }
             Map<String, Object> entry = new HashMap<>();
+            entry.put("display", ZenLang.translate(module.getName()));
             entry.put("desc", "");
             entry.put("state", module.isEnabled());
             entry.put("settings", !module.getSettings().isEmpty());
