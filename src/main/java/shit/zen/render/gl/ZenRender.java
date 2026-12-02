@@ -203,6 +203,18 @@ public final class ZenRender {
         if (vertexCount <= 0) {
             return;
         }
+        if (vertices == null) {
+            return;
+        }
+        if (vertices.remaining() <= 0) {
+            // A caller that forgot to rewind still has the data in [0, position).
+            if (vertices.position() > 0) {
+                vertices.flip();
+            }
+            if (vertices.remaining() <= 0) {
+                return;
+            }
+        }
         Minecraft mc = Minecraft.getInstance();
         RenderTarget target = mc.getMainRenderTarget();
         if (target == null) {

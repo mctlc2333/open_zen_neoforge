@@ -102,6 +102,10 @@ public class BufferBuilder {
             written += this.writeVertex(buffer, this.vertices[this.indices[i]], tr, tg, tb, ta);
         }
         buffer.limit(written);
+        // VertexFormat#uploadImmediateVertexBuffer reads the buffer from its current position:
+        // leaving the position at the end makes it look empty and GlDevice#createBuffer throws
+        // "Buffer source must not be empty".
+        buffer.position(0);
         ZenRender.submit(this.textured ? DefaultVertexFormat.POSITION_TEX_COLOR : DefaultVertexFormat.POSITION_COLOR,
                 buffer, primitiveVertices, this.textured, RenderSystem.isDepthTestEnabled(), lines);
     }
