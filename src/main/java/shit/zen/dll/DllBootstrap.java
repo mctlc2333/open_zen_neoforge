@@ -43,19 +43,15 @@ public final class DllBootstrap {
 
             // On the DLL path the jar is NOT in the mods folder, so FML never
             // constructs the @Mod class — nothing else will ever create
-            // ZenClient. Construct it here; its init() registers the patch
-            // classes, retransforms the already-loaded targets and wires the
-            // NeoForge event bridge.
+            // ZenClient. Patching must happen here, on the agent thread: Minecraft is already loaded,
+            // so retransforming it is the only way the hooks appear. ZenClient itself is
+            // constructed later from MinecraftPatch#onTick - on the game thread, with a live
+            // render context and every Minecraft class initialised.
             if (ZenClient.getInstance() == null) {
-                try {
-                    new ZenClient(null, null);
-                    LOGGER.info("ZenClient constructed on DLL path: {}", ZenClient.getInstance());
-                } catch (Throwable ctorFailure) {
-                    LOGGER.error("direct ZenClient construction failed, falling back to manual patch install",
-                            ctorFailure);
-                    ZenClient.registerPatches();
-                    PatchAgent.installPatchesAndRetransform();
-                }
+                ZenClient.registerPatches();
+                PatchAgent.installPatchesAndRetransform();
+                LOGGER.info("patches registered and installed; ZenClient will be constructed "
+                        + "on the game thread by MinecraftPatch#onTick");
             } else {
                 LOGGER.info("ZenClient already constructed: {}", ZenClient.getInstance());
             }

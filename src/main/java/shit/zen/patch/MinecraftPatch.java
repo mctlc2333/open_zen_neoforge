@@ -42,6 +42,15 @@ public class MinecraftPatch {
         initialized = true;
         ZenHooks.asmHooksActive = true;
         ClientBase.mc = minecraft;
+        if (ZenClient.getInstance() == null) {
+            try {
+                new ZenClient(null, null);
+                ClientBase.logger.info("ZenClient constructed from MinecraftPatch#onTick, ready={}",
+                        ZenClient.isReady());
+            } catch (Throwable t) {
+                ClientBase.logger.error("ZenClient construction from MinecraftPatch#onTick failed", t);
+            }
+        }
         if (ZenClient.isReady()) {
             ZenClient.serverTickRate = 1.0f;
             ClientBase.yaw = minecraft.player.getYRot();
